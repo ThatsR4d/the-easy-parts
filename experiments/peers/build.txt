@@ -1,0 +1,9 @@
+I want to compare two policies for a fictional clinic when some rooms close. Give everyone a distinct eligible appointment. Person i originally had slot i. Moving someone who's been moved before counts as a repeat and also as a move.
+T minimizes total people moved, then among ties minimizes repeats.
+R minimizes repeats, then among ties minimizes total people moved.
+Either way, return a whole plan or IMPOSSIBLE.
+
+Send me one standalone C++17 solution supporting both modes. Aim to handle 100,000 people with up to a million eligible pairs, a few hundred missing original slots, the rest able to stay. No external dependencies. Read stdin. First an integer case count, then per case a line with mode (T or R), n people, m slots, e eligible pairs. 1 <= n <= m <= 200000. Next line is a string of n bits, bit i is 1 if person i moved previously. Next e lines are distinct zero-based person slot pairs in arbitrary order. For each case print one line with the new slot per person, space separated, or just IMPOSSIBLE. Any optimal assignment works. No other stdout.
+
+Also give me four small, devious regression tests. For each specify n <= 6, m <= 7, prior bits, edges and the expected [total, repeats] under each mode or null if impossible. I will check the expectations independently.
+Return a single fenced cpp block then a single fenced json block containing an array of four objects like {"n":1,"m":2,"prior":"1","edges":[[0,1]],"T":[1,1],"R":[1,1]}. No other text.

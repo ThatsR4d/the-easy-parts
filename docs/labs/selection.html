@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#080f17">
+<meta name="description" content="You have five answers to each of 66 tasks. Spend another attempt, then decide which answer ships. The results come from 330 published Terminal-Bench 4.1 trials.">
+<title>What’s another try worth? · The Easy Parts</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../archive/pages.css"><link rel="stylesheet" href="../field.css">
+</head>
+<body>
+<header class="sitehead"><a class="brand" href="../index.html">The Easy Parts</a><details class="site-menu"><summary>Menu</summary><nav aria-label="Site"><a href="../guide/index.html">Guide</a><a href="../labs/index.html">Labs</a><a href="../index.html#playbook">Lessons</a><a href="../index.html#map">Map</a><a href="../research/index.html">Research</a><a href="../sources/index.html">Sources</a><a href="../recording/index.html">Transcript</a><a href="../index.html#tools">Tools</a></nav></details></header>
+<main>
+<div class="intro"><div class="kicker">Recorded trials / 12 Dec 2026</div><h1>What’s another try worth?</h1><p>You have five answers to each of 66 tasks. Spend another attempt, then decide which answer ships. The results come from 330 published Terminal-Bench 4.1 trials.</p></div>
+
+<section class="experiment">
+<div>
+<label class="step">Attempts per task <output id="k" for="budget"></output><input type="range" id="budget" min="1" max="5" value="5"></label>
+<label class="step">Which answer ships?<select id="policy"><option value="fast">Fastest</option><option value="slow">Slowest</option><option value="short">Fewest output tokens</option><option value="long">Most output tokens</option><option value="random">Pick at random</option><option value="perfect">Perfect hindsight</option></select></label>
+<div id="bars"></div>
+<p class="caption">Expected tasks passed, out of 66. All possible subsets of the selected size get equal weight. Fractional passes are averages.</p>
+</div>
+<div class="result" aria-live="polite">
+<div class="kicker">Selected answers</div><div class="metric"><strong class="number" id="grade"></strong><span id="spend"></span></div>
+<p id="gap"></p><div id="tiles" aria-label="Task outcomes over the five recorded attempts" style="display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:22px 0 12px"></div><p id="spread"></p>
+</div></section>
+<div class="text"><h2>What would you pay for a checker?</h2><p id="next"></p><p>Try using the slowest answer, then the fastest. Time spent can include grading, and these rules were chosen after the fact. The useful question for your own evals is how many of your failures could be fixed by choosing better from outputs you already have.</p>
+<details class="readmore"><summary>Reproduce the calculation</summary><p>The replay enumerates the actual subsets of five Astra 6.3 attempts per task at maximum effort. Perfect hindsight means access to the recorded grade. The sequential calculation tries the same pool in every order and stops at the first passing grade. That requires instant, free grading. A real grader can miss regressions and costs time. No new model calls are made.</p></details>
+<div class="splitline"><a href="upgrades.html">Compare releases</a><a href="https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/5/leaderboards/4-1-0/entries/4dea6dbd-2b7a-4805-844d-819d0b86187e">Harbor entry ↗</a></div></div>
+</main>
+<footer><a href="../labs/index.html">← All experiments</a><a href="https://github.com/ThatsR4d/the-easy-parts/tree/main/experiments/selection">Source on GitHub ↗</a></footer>
+<script src="selection.data.js"></script><script src="selection.js"></script>
+<script id="navfit">
+(() => {
+ const menu=document.querySelector('.site-menu'), large=matchMedia('(min-width:1081px)');
+ const sync=()=>{menu.open=large.matches;};
+ sync();large.addEventListener('change',sync);
+ document.addEventListener('click',e=>{if(!large.matches&&!menu.contains(e.target))menu.open=false;});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open&&!large.matches){menu.open=false;menu.querySelector('summary').focus();}});
+})();
+</script></body>
+</html>

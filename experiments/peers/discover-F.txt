@@ -1,0 +1,15 @@
+Don't promise it yet: a hard protection can make the schedule infeasible, or force many more first-time moves. A slot can still "exist" with fewer rooms than the previously moved people sitting in it.
+
+Run three variants on the same data and compare them:
+
+1. **Baseline:** your current solver, minimizing total moves.
+2. **Hard protection:** pin every previously moved person whose slot survives, then minimize total moves.
+3. **Lexicographic:** first minimize the number of repeat moves, then minimize total moves with that number fixed.
+
+For each, record whether it is feasible, the total number moved, and the number moved a second time.
+
+Variant 3 is the one I'd expect to adopt. It never fails when the baseline succeeds, and it matches variant 2 whenever full protection is possible.
+
+If variant 3 costs many extra first-time moves, try a weighted objective instead, for example counting a repeat move as 3. Sweep the weight to see the trade-off.
+
+Test on several room-loss scenarios, not just one, and promise only "we avoid second moves wherever possible."

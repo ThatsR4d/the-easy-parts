@@ -1,0 +1,15 @@
+Don't promise it yet. Test what the promise costs by running your solver three ways on the same schedule, keeping everyone placed in an eligible time:
+
+1. **Baseline:** minimize total people moved. Call the result M.
+2. **Tie-break:** fix total moves at M, then minimize how many previously moved people move again. This protection costs no extra moves.
+3. **Your promise:** lock every previously moved person whose time still exists, then minimize total moves.
+
+Compare feasibility, total moves, repeat moves, and who gets moved instead.
+
+- **If 3 matches M:** make the promise for this schedule.
+- **If 3 is infeasible:** you can't promise it. One locked person may hold the only time someone else can use.
+- **If 3 needs more moves:** allow M+1, M+2, and so on, minimizing repeat moves each time. Then decide how many first-time moves one avoided repeat is worth.
+
+My default would be option 2, adding extra moves only at a trade-off you've agreed to. Also repeat the test with one more room lost, since a promise that holds today may fail at the next closure.
+
+Until then, say: "We'll avoid moving you again wherever possible."

@@ -1,0 +1,62 @@
+/* Shared controls for field experiments and notes. */
+@media screen {
+  :root{--lilac:#c1b3ff;--hot:#ffadbb}
+  .intro {padding-block:clamp(28px,5vw,68px) clamp(24px,3vw,40px)}
+  .intro h1 {max-width:26ch;line-height:1.04}
+  .intro p {max-width:64ch}
+  .intro .actionrow{margin-bottom:0}
+  .intro .kicker {letter-spacing:.09em}
+  .experiment {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(16em,1fr);gap:clamp(20px,5vw,76px);border-block:1px solid var(--line);padding-block:clamp(20px,4vw,56px)}
+  .experiment>*{min-width:0}
+  .experiment h2{max-width:24ch}
+  .result {padding:clamp(16px,3vw,32px);background:linear-gradient(148deg,#102332,#0c1822);border:1px solid #2a495a;border-radius:12px;align-self:start;min-width:0}
+  .result p {color:#bed1db;font-size:.96rem}
+  .result h2{font-size:clamp(1.4rem,3vw,2.2rem);line-height:1.17}
+  .result .number {font-size:clamp(2.2rem,5vw,4.4rem);font-weight:540;letter-spacing:-.065em;line-height:1.15;color:var(--sea)}
+  .metric{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  .step{display:block;margin:0 0 1.35rem;color:var(--ink);font-size:1rem;font-weight:550}
+  .step input,.step select{width:100%;margin-top:10px;display:block;font-size:1rem;min-height:46px}
+  .step input[type=range]{padding:0;min-height:44px;margin-top:4px}
+  .step output{float:right;color:var(--sun);font-size:.96rem}
+  .runline{display:flex;gap:.65rem;flex-wrap:wrap;margin:1rem 0;align-items:center}
+  .runline button,.runline a{min-height:46px}
+  canvas,.figure svg {max-width:100%}
+  .caption{font-size:.85rem;line-height:1.5;color:#b4cad5;margin:.85rem 0 0}
+  .readmore {border-top:1px solid var(--line);padding-top:1.2rem;margin-top:1.5rem;max-width:48rem}
+  .readmore summary{padding-bottom:.7rem;font-weight:550}
+  .readmore a{overflow-wrap:anywhere}
+  .rangebar{width:100%;height:10px;background:#28404c;overflow:hidden;display:block;border-radius:2px}
+  .rangebar i{display:block;height:100%;background:var(--sea)}
+  .statrow{margin-top:1.1rem}
+  .statrow b,.statrow output{float:right;font-family:var(--mono);font-size:1rem}
+  .statrow p{padding:0 0 5px;color:var(--ink)}
+  .aside{font-size:.91rem;color:var(--muted);margin-top:1rem}
+  .splitline{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:1.2rem}
+  .splitline a{padding:.45rem 0}
+  .intro h1,.text h2,.result h2{overflow-wrap:break-word}
+  @media(max-width:770px){
+    .experiment{grid-template-columns:minmax(0,1fr)}
+    .intro h1{font-size:clamp(2rem,8.6vw,3.3rem)}
+    .intro p{font-size:1rem}
+    .step{margin-bottom:1rem}
+    .text{margin:1.8rem 0}
+    .result{margin-inline:-4px}
+    .runline button,.runline a{padding:10px 13px;font-size:.9rem}
+  }
+}
+.contents{gap:8px 12px;max-width:58em;margin-bottom:2.4rem}
+.contents a{font-size:.94rem;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:44px}
+.contents a:hover{border-color:var(--sea)}
+.finding{padding:clamp(28px,4vw,60px) 0;max-width:50rem;border-top:1px solid var(--line)}
+.finding h2{margin:.55em 0 .65em;max-width:29ch}
+.finding p{max-width:65ch}
+.finding .claim{font-size:1.1rem;color:var(--ink);line-height:1.55}
+.finding .apply{border-left:2px solid var(--sun);padding-left:1rem;color:#d1dedf}
+.finding .splitline{font-size:.88rem;gap:4px 22px}
+.mini{max-width:34rem;padding:1.25rem;background:var(--surface);margin:1.25rem 0;border-radius:10px}
+.mini figcaption{font:500 .84rem var(--mono);color:var(--muted)}
+@media(min-width:1030px){
+ .finding{margin-left:21%;padding-left:4%;position:relative;border-color:var(--line)}
+ .finding .kicker{position:absolute;left:-26%;top:clamp(44px,6vw,80px);max-width:26%;letter-spacing:.03em}
+ .finding h2{margin-top:0}
+}

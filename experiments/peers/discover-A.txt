@@ -1,0 +1,15 @@
+I’d make protecting previously moved people a **tie-breaker before making it a guarantee**.
+
+Run your solver three ways on the same schedule:
+
+1. **Baseline:** Minimize the total number of people moved.
+2. **Soft protection:** Keep that minimum total, then minimize the number of people moved a second time.
+3. **Hard protection:** Freeze everyone previously moved whose current time still exists, then minimize total moves.
+
+Compare feasibility, total moves, and repeat moves across all three.
+
+A surviving appointment time doesn't guarantee that freezing it is feasible. Someone displaced by a room closure might have that time as their only eligible option.
+
+If hard protection is feasible but increases total moves, calculate how many additional people must move to prevent each repeat move.
+
+**My recommendation:** Adopt soft protection as the default. Test hard protection against actual schedules before promising it, and decide explicitly how many additional first-time moves you're willing to accept to prevent a second move.

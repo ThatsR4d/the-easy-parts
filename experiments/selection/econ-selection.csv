@@ -1,0 +1,6 @@
+k,batch_attempts,any_pass_tasks,random_tasks,shortest_tasks,longest_tasks,fewest_output_tasks,most_output_tasks,batch_sum_trial_hours,sequential_perfect_expected_attempts,batch_attempts_per_added_oracle_task,batch_estimated_token_usd,batch_estimated_token_usd_per_added_oracle_task
+1,66,45.0,45.0,45.0,45.0,45.0,45.0,27.79759,66,1.46667,330.604,7.35
+2,132,47.5,45.0,45.5,44.5,44.5,45.5,55.59519,87.0,26.4,661.208,132.24
+3,198,48.4,45.0,45.2,43.7,44.2,45.7,83.39278,105.5,73.33333,991.812,367.34
+4,264,48.8,45.0,45.0,42.8,44.0,45.8,111.19038,123.1,165.0,1322.416,826.51
+5,330,49,45.0,45,42,44,46,138.98797,140.3,330.0,1653.02,1653.02

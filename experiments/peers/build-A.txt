@@ -1,0 +1,253 @@
+```cpp
+#include <iostream>
+#include <limits>
+#include <queue>
+#include <string>
+#include <vector>
+
+using namespace std;
+using Cost = long long;
+
+struct Entry {
+    Cost distance;
+    int slot;
+
+    bool operator<(const Entry& other) const {
+        return distance > other.distance;
+    }
+};
+
+void solve() {
+    char mode;
+    int n, m;
+    size_t e;
+    cin >> mode >> n >> m >> e;
+
+    string prior;
+    cin >> prior;
+
+    // A unit of the primary objective outweighs every possible
+    // difference in the secondary objective.
+    const Cost scale = n + 1LL;
+    vector<Cost> weight(n);
+    for (int i = 0; i < n; ++i) {
+        int repeat = prior[i] - '0';
+        weight[i] = (mode == 'T')
+            ? scale + repeat
+            : 1 + scale * repeat;
+    }
+
+    vector<vector<int>> alternatives(n);
+    vector<char> canStay(n, false);
+
+    for (size_t k = 0; k < e; ++k) {
+        int i, j;
+        cin >> i >> j;
+        if (i == j)
+            canStay[i] = true;
+        else
+            alternatives[i].push_back(j);
+    }
+
+    // Start with an optimal zero-cost partial assignment.
+    vector<int> owner(m, -1);
+    for (int i = 0; i < n; ++i) {
+        if (canStay[i])
+            owner[i] = i;
+    }
+
+    // These additional assignments also attain their individual
+    // minimum costs, so the partial assignment remains optimal.
+    vector<int> pending;
+    for (int i = 0; i < n; ++i) {
+        if (canStay[i])
+            continue;
+
+        bool matched = false;
+        for (int v : alternatives[i]) {
+            if (owner[v] == -1) {
+                owner[v] = i;
+                matched = true;
+                break;
+            }
+        }
+
+        if (!matched)
+            pending.push_back(i);
+    }
+
+    const Cost INF = numeric_limits<Cost>::max() / 4;
+
+    // Invariant:
+    //   price[v] >= 0, and every free slot has price zero.
+    //   Each assigned person minimizes cost(i,v) + price[v]
+    //   over all their eligible slots.
+    //
+    // This certifies optimality for the currently assigned people.
+    vector<Cost> price(m, 0), dist(m);
+    vector<int> parent(m), stamp(m, -1), settled;
+    settled.reserve(m);
+
+    // One shortest augmenting path per remaining unmatched person.
+    // With k missing original slots, at most k searches are needed.
+    // Time O(n + m + e + k * (m + e) * log(m + 1)).
+    // Space O(n + m + e).
+    for (int root : pending) {
+        priority_queue<Entry> pq;
+        settled.clear();
+
+        Cost best = INF;
+        int destination = -1;
+
+        // base is the candidate distance to a non-original slot
+        // before adding that slot's price.
+        auto scan = [&](int person, int previous, Cost base) {
+            auto offer = [&](int v, Cost candidate) {
+                if (candidate >= best)
+                    return;
+
+                if (stamp[v] == root && candidate >= dist[v])
+                    return;
+
+                stamp[v] = root;
+                dist[v] = candidate;
+                parent[v] = previous;
+
+                if (owner[v] == -1) {
+                    best = candidate;
+                    destination = v;
+                } else {
+                    pq.push({candidate, v});
+                }
+            };
+
+            // Returning to the original slot refunds the entire
+            // movement cost. This edge is essential for rerouting.
+            if (canStay[person] && previous != person) {
+                offer(person, base - weight[person] + price[person]);
+            }
+
+            for (int v : alternatives[person]) {
+                // All prices are nonnegative.
+                if (base >= best)
+                    break;
+                offer(v, base + price[v]);
+            }
+        };
+
+        scan(root, -1, weight[root]);
+
+        while (!pq.empty()) {
+            Entry current = pq.top();
+            pq.pop();
+
+            Cost d = current.distance;
+            int u = current.slot;
+
+            if (d >= best)
+                break;
+            if (d != dist[u])
+                continue;
+
+            settled.push_back(u);
+            int person = owner[u];
+
+            // Moving the current owner of u to v has reduced cost
+            // cost(person,v) + price[v]
+            // - cost(person,u) - price[u].
+            // The invariant guarantees this is nonnegative.
+            Cost base = d - price[u];
+            if (person == u)
+                base += weight[person];
+
+            scan(person, u, base);
+        }
+
+        if (destination == -1) {
+            cout << "IMPOSSIBLE\n";
+            return;
+        }
+
+        // Capped shortest-distance potential update.
+        // Unsettled slots already have distance >= best.
+        // The augmenting path becomes tight, existing optimal
+        // choices remain tight, and free slots retain zero price.
+        for (int u : settled)
+            price[u] += best - dist[u];
+
+        // Flip the entire augmenting path backwards.
+        int v = destination;
+        while (parent[v] != -1) {
+            int u = parent[v];
+            owner[v] = owner[u];
+            v = u;
+        }
+        owner[v] = root;
+    }
+
+    // The invariant now certifies global optimality:
+    // sum_i min_v(cost(i,v) + price[v]) - sum_v price[v]
+    // is a lower bound attained by the resulting assignment.
+    vector<int> answer(n, -1);
+    for (int v = 0; v < m; ++v) {
+        if (owner[v] != -1)
+            answer[owner[v]] = v;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        if (i)
+            cout << ' ';
+        cout << answer[i];
+    }
+    cout << '\n';
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int cases;
+    cin >> cases;
+    while (cases--)
+        solve();
+
+    return 0;
+}
+```
+
+```json
+[
+  {
+    "n": 6,
+    "m": 7,
+    "prior": "110000",
+    "edges": [[0,1],[0,2],[1,1],[1,0],[2,2],[2,3],[3,3],[3,4],[4,4],[4,5],[5,5],[5,6]],
+    "T": [2,2],
+    "R": [5,1]
+  },
+  {
+    "n": 6,
+    "m": 6,
+    "prior": "001001",
+    "edges": [[0,2],[0,3],[1,0],[1,5],[2,2],[2,0],[3,3],[3,4],[4,4],[4,1],[5,5],[5,1]],
+    "T": [4,0],
+    "R": [4,0]
+  },
+  {
+    "n": 6,
+    "m": 7,
+    "prior": "001000",
+    "edges": [[0,6],[0,2],[0,3],[1,6],[2,2],[2,0],[3,3],[3,5],[3,4],[4,4],[4,1],[5,5],[5,4]],
+    "T": [3,1],
+    "R": [4,0]
+  },
+  {
+    "n": 5,
+    "m": 6,
+    "prior": "10101",
+    "edges": [[0,2],[0,3],[1,2],[1,3],[2,2],[2,3],[3,3],[3,0],[3,5],[4,4],[4,1]],
+    "T": null,
+    "R": null
+  }
+]
+```

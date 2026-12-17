@@ -16,7 +16,7 @@
 #inspect p{font-family:var(--mono);font-size:.9rem;margin:6px 0}#inspect b{overflow-wrap:anywhere}
 .bar{justify-content:space-between}#swap{font-size:.84rem}
 </style></head><body>
-<header><a class="brand" href="../index.html">The Easy Parts</a><nav aria-label="Site"><a href="../index.html#map">Map</a><a href="../labs/index.html">Labs</a><a href="../archive/index.html">Sources</a><a href="../recording/index.html">Transcript</a><a href="../index.html#tools">Tools</a></nav></header>
+<header class="sitehead"><a class="brand" href="../index.html">The Easy Parts</a><details class="site-menu"><summary>Menu</summary><nav aria-label="Site"><a href="../guide/index.html">Guide</a><a href="../labs/index.html">Labs</a><a href="../index.html#playbook">Lessons</a><a href="../index.html#map">Map</a><a href="../research/index.html">Research</a><a href="../sources/index.html">Sources</a><a href="../recording/index.html">Transcript</a><a href="../index.html#tools">Tools</a></nav></details></header>
 <main><div class="intro"><div class="kicker">01 / Verification</div><h1>Every QR code scans. Is the sheet right?</h1><p>A person reads the printed ID. A scanner reads the squares. Interchange two printed IDs and watch what each check reports.</p></div>
 <section class="side"><div><div class="bar"><small>Test sheet &nbsp; / &nbsp; 9 labels</small><button id="swap" aria-pressed="false">Swap IDs 1 and 2</button></div>
 <div id="sheet"></div><p class="help">Select any label to inspect the two values. The first pair is the deliberate control.</p></div>
@@ -64,4 +64,12 @@ function render(){
  }
 }
 btn.onclick=()=>{swapped=!swapped;active=0;render()};render();
+</script><script id="navfit">
+(() => {
+ const menu=document.querySelector('.site-menu'), large=matchMedia('(min-width:1081px)');
+ const sync=()=>{menu.open=large.matches;};
+ sync();large.addEventListener('change',sync);
+ document.addEventListener('click',e=>{if(!large.matches&&!menu.contains(e.target))menu.open=false;});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open&&!large.matches){menu.open=false;menu.querySelector('summary').focus();}});
+})();
 </script></body></html>

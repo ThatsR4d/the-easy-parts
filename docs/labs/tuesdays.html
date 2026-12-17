@@ -80,7 +80,12 @@ label input{display:block;width:100%;font:600 18px var(--mono);border-radius:5px
 #value{font:600 26px var(--mono);color:var(--teal)}
 @media(max-width:1180px){.top>small{display:none}}
 @media(max-width:900px){.pick small{font-size:10px}.ink,.wax,.muted{font-size:13px}.wall{gap:3px}.dot{font-size:12px}.controls{gap:7px}button,select{white-space:normal;max-width:100%}.group{max-width:100%}nav{gap:2px}.qr{flex-wrap:wrap}.qr canvas{width:42%}}
-</style>
+@media screen and (max-width:840px){
+ button:not(.dot),select{min-height:42px;touch-action:manipulation}
+ nav button,header nav button{font-size:max(13px,.84rem)}
+ select,input:not([type=range]),textarea{font-size:16px!important}
+ input[type=range]{min-height:36px}
+ }</style>
 </head>
 <body><style>@media print{.return-link{display:none!important}}.return-link{padding:8px 15px;background:#09141c;color:#73e1cd;font:13px/1.5 system-ui,sans-serif;text-decoration:none;display:block;text-align:left;width:100%;box-sizing:border-box;position:relative;z-index:8}.return-link:focus,.return-link:hover{color:#fff}</style><a class="return-link" href="index.html">← All experiments &nbsp; / &nbsp; The Easy Parts</a>
 <main>

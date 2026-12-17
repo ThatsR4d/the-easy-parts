@@ -31,7 +31,12 @@ nav button{font-size:.66em}
 #matrix i:nth-child(27n){background:#496b73}
 #matrix i.bad{color:#071824;background:var(--red)}
 @media(max-width:780px){.port{grid-template-columns:1fr}.port .big{font-size:2em}}
-</style><style>@media print{.return-link{display:none!important}}.return-link{padding:8px 15px;background:#09141c;color:#73e1cd;font:13px/1.5 system-ui,sans-serif;text-decoration:none;display:block;text-align:left;width:100%;box-sizing:border-box;position:relative;z-index:8}.return-link:focus,.return-link:hover{color:#fff}</style><a class="return-link" href="index.html">← All experiments &nbsp; / &nbsp; The Easy Parts</a>
+@media screen and (max-width:840px){
+ button:not(.dot),select{min-height:42px;touch-action:manipulation}
+ nav button,header nav button{font-size:max(13px,.84rem)}
+ select,input:not([type=range]),textarea{font-size:16px!important}
+ input[type=range]{min-height:36px}
+ }</style><style>@media print{.return-link{display:none!important}}.return-link{padding:8px 15px;background:#09141c;color:#73e1cd;font:13px/1.5 system-ui,sans-serif;text-decoration:none;display:block;text-align:left;width:100%;box-sizing:border-box;position:relative;z-index:8}.return-link:focus,.return-link:hover{color:#fff}</style><a class="return-link" href="index.html">← All experiments &nbsp; / &nbsp; The Easy Parts</a>
 <header><small>BADGE LAB &nbsp;/&nbsp; 12 DEC 2026</small><nav id="nav" aria-label="Experiments"></nav></header>
 <main id="app"></main>
 <footer><span id="source"></span><span>← → step &nbsp; · &nbsp; 1–7 switch</span></footer>

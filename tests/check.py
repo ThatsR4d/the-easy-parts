@@ -31,7 +31,36 @@ class Links(HTMLParser):
 for file in site.rglob("*.html"):
     pages[file] = set()
     Links().feed(file.read_text(encoding="utf-8"))
+lessons = json.loads((site/'playbook.js').read_text().split('const lessons = ',1)[1].split(';\n  const byId',1)[0])
+assert len(lessons) == 24
+for i,(_,title,cue,use,limit,label,href) in enumerate(lessons,1):
+    pages[site/'index.html'].add(f'lesson-{i:02}')
+    refs.extend([(site/'index.html',href),(site/'index.html','recording/index.html#'+cue)])
+for output in ["lessons", "library"]:
+    subprocess.run([sys.executable, root / "tools" / (output + ".py"), "--check"], check=True)
+
+catalog = site / "sources" / "sources.csv"
+base = "https://thatsr4d.github.io/the-easy-parts/"
+with catalog.open(encoding="utf-8", newline="") as data:
+    library = {r["url"]: r["discussion"] for r in csv.DictReader(data)}
+
+for link in library.values():
+    if link:
+        assert link.startswith(base)
+        refs.append((site / "index.html", link[len(base):]))
+source = "https://github.com/ThatsR4d/the-easy-parts/"
+for url in library:
+    if url.startswith(source):
+        refs.append((site / "index.html", url))
 for file, ref in refs:
+    if ref.startswith(source):
+        kind, branch, path = ref[len(source):].split("/", 2)
+        assert branch == "main" and kind in ("blob", "tree")
+        local = root / urlsplit(path).path
+        assert local.is_dir() if kind == "tree" else local.is_file(), ref
+    elif ref.startswith("https://") and ref not in (source.rstrip("/"), base):
+        assert ref in library, (file, ref)
+
     url = urlsplit(ref)
     if url.scheme or url.netloc:
         continue
@@ -88,4 +117,10 @@ assert [r["independent_check"] for r in rows("keys/trials.csv")] == ["fail"] * 5
 assert len(rows("intent/counts.csv")) == 18
 for sub, args in [("math", ["math_counts.py"]), ("recovery", ["-m", "unittest"])]:
     subprocess.run([sys.executable, "-B", *args], cwd=exp / sub, check=True)
-print(f"{len(pages)} pages and saved experiment records checked.")
+assert len(rows("selection/econ-trials.csv")) == 330
+assert len(rows("selection/econ-selection.csv")) == 5
+assert (site / "the-easy-parts.pdf").read_bytes().startswith(b"%PDF")
+subprocess.run([sys.executable, exp / "peers/check.py"], check=True)
+expected = (exp / "field/thresholds.tsv").read_text()
+assert subprocess.check_output([sys.executable, exp / "field/threshold.py"], text=True) == expected
+print(f"{len(pages)} pages, {len(library)} library entries and saved experiment records checked.")

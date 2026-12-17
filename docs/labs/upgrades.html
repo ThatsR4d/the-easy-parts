@@ -13,14 +13,16 @@ label{display:flex;justify-content:space-between;align-items:center}input{width:
 .bar{margin-bottom:1rem;gap:8px 14px}
 .curve{margin:12px 0 24px}.curve div{display:grid;grid-template-columns:2.2em 1fr 4em;gap:10px;align-items:center;padding:7px 0;font: .9rem var(--mono);color:var(--muted)}
 .curve span{height:14px;background:#243944}.curve i{height:100%;display:block;background:#558e83}.curve .active{color:var(--sea)}.curve .active i{background:var(--sea)}#detail h3{overflow-wrap:anywhere;font:1rem var(--mono)}
-</style></head><body>
-<header><a class="brand" href="../index.html">The Easy Parts</a><nav aria-label="Site"><a href="../index.html#map">Map</a><a href="../labs/index.html">Labs</a><a href="../archive/index.html">Sources</a><a href="../recording/index.html">Transcript</a><a href="../index.html#tools">Tools</a></nav></header>
+@media(max-width:470px){.heat{gap:5px;grid-template-columns:repeat(auto-fit,minmax(32px,1fr))}.heat button{min-height:32px}}</style></head><body>
+<header class="sitehead"><a class="brand" href="../index.html">The Easy Parts</a><details class="site-menu"><summary>Menu</summary><nav aria-label="Site"><a href="../guide/index.html">Guide</a><a href="../labs/index.html">Labs</a><a href="../index.html#playbook">Lessons</a><a href="../index.html#map">Map</a><a href="../research/index.html">Research</a><a href="../sources/index.html">Sources</a><a href="../recording/index.html">Transcript</a><a href="../index.html#tools">Tools</a></nav></details></header>
 <main><div class="intro"><div class="kicker">03 / Evidence</div><h1>What did the upgrade lose?</h1><p>Across the same 66 tasks, the number with at least one success went from 48 to 49. Set a different bar and inspect the individual changes.</p></div>
 <section class="side">
 <div><h2>Same tasks, new system</h2>
 <label for="threshold">Minimum passes per task &nbsp; <output id="value" class="gold"></output></label>
 <input id="threshold" min="1" max="5" value="1" step="1" type="range">
 <div class="heat" id="jobs"></div>
+<label for="task">Inspect a task</label>
+<select id="task" style="width:100%;margin:8px 0 18px;font-size:1rem"></select>
 <div class="bar"><small class="mint" id="up"></small><small class="bad" id="down"></small><small id="same"></small></div>
 <p class="help">One square per task. Select a square to see its original score. A plus or minus means the task crossed the selected threshold.</p>
 <div class="panel" id="detail" aria-live="polite"></div></div>
@@ -43,10 +45,13 @@ const expected=[0,1,2,3,4,5].map(k=>trials.reduce((sum,[,a,b])=>sum+1-choose(5-b
 let active=trials.findIndex(([,a,b])=>a>0&&!b);
 trials.forEach(([name,a,b],i)=>{
  const btn=document.createElement('button');
+ el('task').add(new Option(name,i));
  btn.setAttribute('aria-label',name+' from '+a+' to '+b+' passes');btn.title=name;
  btn.onclick=()=>{active=i;render()};el('jobs').append(btn);
 });
+el('task').onchange=()=>{active=el('task').selectedIndex;render()};
 function render(){
+ el('task').selectedIndex=active;
  const k=+el('threshold').value,n=+el('tries').value;
  el('value').textContent=k+'/5';el('number').textContent=n;
  let gained=0,lost=0;
@@ -64,4 +69,12 @@ function render(){
  el('cost').innerHTML='<h3>'+expected[n].toFixed(1)+' expected passes out of 66</h3><p>'+n*66+' attempts in total.'+(n===1?'':' The last 66 attempts buy '+(expected[n]-expected[n-1]).toFixed(1)+' extra expected passes with a perfect grader.')+'</p>'
 }
 el('threshold').oninput=el('tries').oninput=render;render()
+</script><script id="navfit">
+(() => {
+ const menu=document.querySelector('.site-menu'), large=matchMedia('(min-width:1081px)');
+ const sync=()=>{menu.open=large.matches;};
+ sync();large.addEventListener('change',sync);
+ document.addEventListener('click',e=>{if(!large.matches&&!menu.contains(e.target))menu.open=false;});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open&&!large.matches){menu.open=false;menu.querySelector('summary').focus();}});
+})();
 </script></body></html>

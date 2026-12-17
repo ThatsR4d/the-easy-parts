@@ -28,11 +28,7 @@
   <div class="wrap">
     <a class="wordmark" href="#top"><img src="mark.svg" alt="" width="34" height="34">The Easy Parts</a>
     <nav id="nav" aria-label="Sections">
-      <a href="#experiments">Experiments</a>
-      <a href="#map">Decision map</a>
-      <a href="#playbook">Playbook</a>
-      <a href="#evidence">Evidence</a>
-      <a href="#tools">Tools</a>
+      <a href="guide/index.html">One-pager</a><a href="labs/index.html">Labs</a><a href="#map">Map</a><a href="#playbook">Lessons</a><a href="#traits">Traits</a><a href="research/index.html">Research</a><a href="sources/index.html">Sources</a><a href="#tools">Tools</a>
     </nav>
     <a class="github" href="https://github.com/ThatsR4d/the-easy-parts">GitHub <svg class="ico"><use href="#out"/></svg></a>
     <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span></button>
@@ -44,10 +40,11 @@
       <div class="opening">
         <div class="kicker">A field guide by Nick Brueggeman</div>
         <h1 id="title">AI didn’t kill<br> engineering.<br> It killed the<br> <em>easy parts.</em></h1>
-        <p>As implementation gets cheaper, how do you decide what to delegate, what to verify and what’s worth owning?</p>
+        <p>As implementation gets cheaper, the scope of what one engineer can reasonably take responsibility for expands.</p>
         <div class="actions">
-          <a href="labs/index.html" class="button primary">Explore the labs <svg class="ico"><use href="#arrow"/></svg></a>
-          <a href="recording/index.html" class="button"><svg class="ico"><use href="#read"/></svg>Read the talk</a>
+          <a href="labs/index.html" class="button primary">Run the labs <svg class="ico"><use href="#arrow"/></svg></a>
+          <a href="the-easy-parts.pdf" class="button" download>One-page PDF <svg class="ico"><use href="#save"/></svg></a>
+        </div><div class="shortcuts"><a href="guide/index.html">Read the guide</a><a href="recording/index.html">Transcript</a><a href="archive/index.html">Citations</a>
         </div>
       </div>
       <figure id="sky" aria-label="Shift and stack experiment">
@@ -104,12 +101,18 @@
       </div>
     </dialog>
   </section>
+  <div class="wrap jump" aria-label="Field guide contents">
+  <a href="#playbook"><span>Practice</span><b>24 lessons</b> <i>↘</i></a>
+  <a href="#traits"><span>People</span><b>Traits I value</b> <i>↘</i></a>
+  <a href="research/index.html"><span>Evidence</span><b>Research notes</b> <i>↗</i></a>
+  <a href="sources/index.html"><span>Reading</span><b>Source index</b> <i>↗</i></a>
+  </div>
   <noscript><p class="wrap">Enable JavaScript to run the sky experiment and use the guided map, worksheet and playbook. The transcript, original map and source library are also linked below.</p></noscript>
   <section class="wrap section" id="experiments">
     <div class="kicker">01 &nbsp;/&nbsp; Experiments</div>
     <div class="row heading">
       <h2>What did the test miss?</h2>
-      <a class="more" href="labs/index.html">All experiments <svg class="ico"><use href="#arrow"/></svg></a>
+      <a class="more" href="labs/index.html">All 24 experiments <svg class="ico"><use href="#arrow"/></svg></a>
     </div>
     <div class="triptych">
       <a href="labs/labels.html">
@@ -163,6 +166,13 @@
         <span class="more">Replay the rollout <svg class="ico"><use href="#arrow"/></svg></span>
       </a>
     </div>
+    <a href="labs/ports.html" class="feature">
+      <svg viewBox="0 0 158 80" aria-hidden="true"><path d="M0 40h158" stroke="#375568" stroke-dasharray="1 5"/>
+      <g fill="none" stroke="#77dfce" stroke-width="3"><rect x="13" y="15" width="47" height="47"/><rect x="97" y="15" width="47" height="47"/></g>
+      <g fill="#77dfce"><path id="qrmarks" d="M20 22h12v12H20zm21 0h12v12H41zM20 43h12v12H20zm17-7h5v6h-5zm11 9h5v10h-5zm-10 6h5v4h-5z"/><use href="#qrmarks" x="84"/></g>
+      <path d="M72 36h14m-14 8h14" stroke="#bacbd4" stroke-width="2"/><rect x="128" y="37" width="6" height="6" fill="#ffc277"/></svg>
+      <div><div class="type">Live in your browser &nbsp; / &nbsp; WebAssembly</div><h3>Try the three Rust ports with your own label.</h3><p>Flip a square. See what the scanner misses.</p></div><span class="more">Run the code →</span>
+    </a>
   </section>
 
   <section class="section wrap" id="map">
@@ -223,7 +233,7 @@
   </section>
 
   <section id="playbook" class="section wrap">
-    <div class="kicker">03 &nbsp;/&nbsp; The playbook</div>
+    <div class="kicker">03 &nbsp;/&nbsp; Lessons</div>
     <div class="row heading">
       <h2>24 lessons from practice</h2>
       <label class="search">
@@ -231,16 +241,33 @@
         <input type="search" id="query" aria-label="Search the playbook" placeholder="Find a lesson">
       </label>
     </div>
-    <div class="row filter"><div id="topics" aria-label="Filter by topic" role="group"></div><span id="count" class="type" aria-live="polite"></span></div>
+    <p class="primer">These are my opinions and working practices. Expand any lesson for a way to apply it and a related passage or experiment.</p><div class="row filter"><div id="topics" aria-label="Filter by topic" role="group"></div><span id="count" class="type" aria-live="polite"></span></div>
     <div id="lessons"></div>
     <p id="none" hidden>No matching lessons. <button id="reset" class="text-action">Clear filters</button></p>
   </section>
 
+  <section class="section wrap" id="traits">
+    <div class="kicker">In practice &nbsp; / &nbsp; Engineering judgment</div>
+    <div class="trait-grid">
+      <div><h2>Traits I value in engineers</h2>
+        <p>I particularly like working with people who are a little iconoclastic and autodidactic. The combination matters. It’s one thing to question an assumption. It’s another to teach yourself enough about the problem to find out whether you’re right.</p>
+        <p>Good taste and judgment depend on understanding the customer. I put a lot of value on the ability to follow that understanding across disciplines, all the way into production.</p>
+        <div class="references"><a href="recording/index.html#p165">In the talk</a><a href="research/index.html#learning">The learning research</a></div>
+      </div>
+      <dl>
+        <dt>Agile</dt><dd>Get a useful experiment in front of the person who can tell you where it’s wrong. Change course while the cost is still small.</dd>
+        <dt>Flexible</dt><dd>Be willing to remove a tool you spent months building when a new model makes it redundant. Prove it on the cases the tool was built to handle.</dd>
+        <dt>Curious</dt><dd>When a colleague’s prototype does something peculiar, ask them to show you the situation that made it necessary.</dd>
+        <dt>Iconoclastic</dt><dd>Question an assumption even when it’s widely accepted. Understand what the old constraint protected before recommending its removal.</dd>
+        <dt>Autodidactic</dt><dd>Teach yourself the missing piece. Predict what will happen, change one variable and run the experiment. Explain what surprised you.</dd>
+      </dl>
+    </div>
+  </section>
   <section id="evidence" class="section wrap">
     <div class="kicker">04 &nbsp;/&nbsp; Evidence</div>
     <div class="row heading">
       <h2>What did they measure?</h2>
-      <a class="more" href="archive/index.html">Source library <svg class="ico"><use href="#arrow"/></svg></a>
+      <a class="more" href="research/index.html">Read the research <svg class="ico"><use href="#arrow"/></svg></a>
     </div>
     <div class="study">
       <div>
@@ -274,7 +301,7 @@
       </figure>
     </div>
     <div class="more-studies">
-      <a href="archive/index.html#p005"><span class="type">Damon Binder &nbsp;/&nbsp; Mathematics</span><h3>95 reports, 14 expert acceptances</h3><p>See the status of the 2026 results on Binder’s changing list, including the 13 accepted results involving AI.</p><span class="more">Read the counts <svg class="ico"><use href="#arrow"/></svg></span></a>
+      <a href="labs/math.html"><span class="type">Damon Binder &nbsp;/&nbsp; Mathematics</span><h3>95 reports, 14 expert acceptances</h3><p>See the status of the 2026 results on Binder’s changing list, including the 13 accepted results involving AI.</p><span class="more">Read the counts <svg class="ico"><use href="#arrow"/></svg></span></a>
       <a href="https://www.paradigm3.org/research/swarms/"><span class="type">Niccolò Zanichelli &amp; Gavin Leech</span><h3>One agent or eight?</h3><p>At the larger budget, a series of fresh sessions beat the team on Git tests. The team ran faster with twice the hardware.</p><span class="more">Read the comparison <svg class="ico"><use href="#out"/></svg></span></a>
     </div>
   </section>
@@ -292,6 +319,7 @@
   <a class="wordmark" href="#top"><img src="mark.svg" alt="" width="30" height="30">The Easy Parts</a>
   <span>Nick Brueggeman &nbsp;·&nbsp; December 2026</span>
   <div class="references">
+    <a href="guide/index.html">One-pager</a><a href="sources/index.html">Sources</a>
     <a href="recording/index.html">Transcript</a>
     <a href="https://github.com/ThatsR4d/the-easy-parts">GitHub ↗</a>
     <a href="#top">Back to top ↑</a>

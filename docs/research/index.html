@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#080f17">
+<meta name="description" content="What the measurements support, what I’d do with them and where I’d hesitate to generalize. The experiments include work beyond the recorded talk.">
+<title>Research notes · The Easy Parts</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../archive/pages.css"><link rel="stylesheet" href="../field.css">
+</head>
+<body>
+<header class="sitehead"><a class="brand" href="../index.html">The Easy Parts</a><details class="site-menu"><summary>Menu</summary><nav aria-label="Site"><a href="../guide/index.html">Guide</a><a href="../labs/index.html">Labs</a><a href="../index.html#playbook">Lessons</a><a href="../index.html#map">Map</a><a href="../research/index.html" aria-current="page">Research</a><a href="../sources/index.html">Sources</a><a href="../recording/index.html">Transcript</a><a href="../index.html#tools">Tools</a></nav></details></header>
+<main>
+<div class="intro"><div class="kicker">Nick Brueggeman / 17 December 2026</div><h1>Research notes</h1><p>What the measurements support, what I’d do with them and where I’d hesitate to generalize. The experiments include work beyond the recorded talk.</p></div>
+<nav class="contents" aria-label="Research topics"><a href="#capability">Capability</a><a href="#math">Mathematics</a><a href="#agents">Orchestration</a><a href="#selection">Economics</a><a href="#review">Verification</a><a href="#repeat">Reliability</a><a href="#limits">Infrastructure</a><a href="#organization">Organizations</a><a href="#learning">Learning</a><a href="#future">Looking ahead</a></nav><article class="finding" id="capability">
+<div class="kicker">01 / Capability</div><h2>How fast is the frontier moving?</h2>
+<p class="claim">METR’s November 20 update fits a 3.61-month doubling time through September 2026. The 95% interval runs from 2.08 to 4.94 months. The unit is estimated expert time for a task an agent can finish with 50% probability.</p><p>Extending the central fit for a year produces roughly ten times the task length. The evaluation runs out of room at 200 expert hours. Applying that multiplier to your team’s output or the length of an unattended run would change the meaning of the measurement.</p><p class="apply">Revisit the specific failure that made an idea too expensive. Keep the evaluation fixed for the first comparison.</p>
+<div class="splitline"><a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">METR · Figure 10 · Nov 20 ↗</a><a href="../index.html#projection">Change the time horizon</a><a href="../labs/upgrades.html">Compare upgrades</a></div>
+</article><article class="finding" id="math">
+<div class="kicker">02 / Mathematics</div><h2>A sharp increase in reports creates a different problem</h2>
+<p class="claim">On the annual lists compiled by Damon Binder, the previous high for expert-accepted results was eight in 2008. The December 16 snapshot for 2026 has 14 expert-accepted results, 39 machine-checked results and 42 claims.</p><p>That’s 95 reports across distinct categories. The list changes each year. The jump is real in this collection, but the chart cannot tell us how much came from new capability, attention or reporting. Terence Tao distinguishes checking a proof from developing a working understanding of it.</p><p class="apply">When solutions arrive faster than you can absorb them, ask for the assumption or example that makes them different. Check that explanation against the result.</p>
+<div class="splitline"><a href="https://defensesindepth.bio/quantifying-the-mathocalypse/interactive/">Annual rankings ↗</a><a href="../archive/index.html#p011">Tao · Dec 1</a><a href="../labs/math.html">Explore all years</a></div>
+</article><article class="finding" id="agents">
+<div class="kicker">03 / Orchestration</div><h2>What did the swarm buy?</h2>
+<p class="claim">In a Git-to-Zig experiment, a continuous session passed 83.7% of tests on average. Teams of eight passed 93.2%. Eight successive sessions with the files preserved reached 97.0%. These are the Sol runs at 32 million weighted tokens.</p><figure class="mini"><figcaption>Git tests passed · mean fraction</figcaption><div class="statrow"><p><b>83.7%</b>Continuous</p><span class="rangebar"><i style="width:83.7%"></i></span></div><div class="statrow"><p><b>93.2%</b>Eight in parallel</p><span class="rangebar"><i style="width:93.2%"></i></span></div><div class="statrow"><p><b>97.0%</b>Eight in sequence</p><span class="rangebar"><i style="width:97.0%"></i></span></div></figure><p>Zanichelli and Leech changed the budget and the gap changed. A later compaction fix changed the team result again. A comparison that leaves out a single agent with good handoffs can make parallelism look more valuable than it is.</p><p class="apply">Compare one long run with fresh starts at the same spend. Add concurrent worktrees where the problem splits cleanly. Track wall time and the cost of merging the results separately.</p>
+<div class="splitline"><a href="https://www.paradigm3.org/research/swarms/">Zanichelli &amp; Leech · Nov 24 ↗</a><a href="../labs/peers.html">Three independent programs</a><a href="../index.html#lesson-08">Delegation and context</a></div>
+</article><article class="finding" id="selection">
+<div class="kicker">04 / Economics</div><h2>How many answers could a perfect judge rescue?</h2>
+<p class="claim">I replayed five recorded attempts on each of 66 Terminal-Bench tasks. A random pick gives 45 expected passes. Perfect hindsight gets 49. Only ten tasks had both a passing and a failing attempt.</p><p>On this sample an extra round of attempts buys 2.5 expected passes at first, then just 0.2 for the fifth round. That assumes you can always recognize the correct answer. The difference is an upper bound on what better selection could do with these outputs.</p><p class="apply">Before you buy more runs, inspect the tasks that never pass. They need a change in the approach or the environment. A better selector alone can’t help them.</p>
+<div class="splitline"><a href="https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/5/leaderboards/4-1-0/entries/4dea6dbd-2b7a-4805-844d-819d0b86187e">Harbor · Dec 12 ↗</a><a href="../labs/selection.html">Choose the winning run</a><a href="https://github.com/ThatsR4d/the-easy-parts/tree/main/experiments/selection">Original trials and calculation ↗</a></div>
+</article><article class="finding" id="review">
+<div class="kicker">05 / Verification</div><h2>Self-review can fix one requirement and break another</h2>
+<p class="claim">In Table 3 of Foresight-SWE, self-review by Claude Opus 5 raised success on both the initial task and its follow-up from 24.53% to 35.85%. Success on the original task fell from 77.83% to 68.40%.</p><p>This is one model and intervention. The paper’s introduction and its table are hard to reconcile on attribution. The figures here use the baseline and self-review rows in the table. The experiment doesn’t identify the ideal reviewer for your code.</p><p class="apply">Keep both revisions. Rerun both suites on both. Give a reviewer from another model family a clean session and ask for a reproducible counterexample. Agreement is weak evidence if both reviewers inherited the same assumption.</p>
+<div class="splitline"><a href="https://arxiv.org/html/2611.01181v1">Patel et al. · Table 3 · Oct 31 ↗</a><a href="../labs/ports.html">Try a negative control</a><a href="../labs/keys.html">Inspect a passing test</a></div>
+</article><article class="finding" id="repeat">
+<div class="kicker">06 / Reliability</div><h2>What does a confirmed fix cost?</h2>
+<p class="claim">Eon reported an estimated $7.06 per coding-agent attempt. Counting the diagnosis and repair work, including unsuccessful attempts, yielded $62.70 per confirmed fix across 154 confirmed fixes.</p><div class="mini"><label class="step">A failure every <output id="period">29 runs</output><input id="incidence" type="range" min="2" max="150" value="29"></label><p id="clean" aria-live="polite"></p><p class="caption">Scenario only. Assumes a constant failure probability and independent runs. This is the chance of missing an unchanged fault, not the probability that a fix works.</p></div><p>These are pooled token cost estimates. CI and engineering time are extra. One intermittent error had appeared once in 29 runs. Under that historical rate and independent trials it took 86 consecutive clean runs to take the chance of seeing no failure below 5%.</p><p class="apply">Define confirmation before starting the loop. Check whether the original conditions are still present. A quieter test environment can also make a failure disappear.</p>
+<div class="splitline"><a href="https://arxiv.org/html/2612.14604v1">Atlow et al. · Dec 9 ↗</a><a href="../archive/index.html#p137">The race condition</a><a href="../labs/recovery.html">Check 21 million histories</a></div>
+</article><article class="finding" id="limits">
+<div class="kicker">07 / Infrastructure</div><h2>Parallel work still shares infrastructure</h2>
+<p class="claim">Anthropic describes one day when its agents exhausted a shared hourly GitHub API quota in 23 of 24 windows. Separate worktrees do nothing to separate a shared service quota.</p><p>This was a particular day and service limit. Git itself may be fine. At Roblox, engineers put explicit conditions around automated review and merge. The authors report more than 15,000 autonomous merges across participating repos by December 7.</p><p class="apply">Give each worker a scoped identity. Isolate writes, cap concurrency against the scarce dependency, and enforce release policy outside the worker. Rehearse what happens to mixed versions during a rollout.</p>
+<div class="splitline"><a href="https://www.anthropic.com/research/multi-agent-governance">Anthropic · Dec 9 ↗</a><a href="https://arxiv.org/html/2612.17494v1">Mehta et al. · Dec 9 ↗</a><a href="../labs/rollout.html">Run a mixed deployment</a></div>
+</article><article class="finding" id="organization">
+<div class="kicker">08 / Organizations</div><h2>What disappears with a handoff?</h2>
+<p class="claim">Shopify describes duplicated fixes when work moved faster than the ticket system. Photoroom describes a different change. People could publish tools using supported operations after validation and dependency checks.</p><p>My reading is that a ticket can quietly reserve work for someone. The organization may still need that signal after the ticket is gone. Neither case study measures an average productivity gain across companies.</p><p class="apply">Ask the owner of the next handoff what information they add. Give the person closest to the problem a supported way to make the next change. Measure wait time, rework and incidents together.</p>
+<div class="splitline"><a href="https://shopify.engineering/shopify-app-rebuild">Vanhee · Nov 10 ↗</a><a href="https://www.photoroom.com/inside-photoroom/how-we-made-ai-feature-development-self-service-at-photoroom">Zaremba-Pike · Nov 19 ↗</a><a href="../archive/index.html#p197">Peterman &amp; Hashimoto · Dec 14</a><a href="../labs/flow.html">Try a shorter path</a></div>
+</article><article class="finding" id="learning">
+<div class="kicker">09 / Learning</div><h2>Where will the next engineer get their judgment?</h2>
+<p class="claim">Shen and Tamkin studied people learning a Python library. The assisted group scored 4.15 points lower on a 27-point quiz. Separately, Raymond and Dillon estimated a decline in quarterly technical hiring among firms induced to adopt Copilot by procurement timing. The change concentrated in junior roles heavy on coding.</p><p>An immediate quiz cannot predict a career. The hiring study concerns a specific set of firms and an earlier generation of tools. The researchers found no detectable effect on total technical headcount. These are separate findings, with no established causal link between them.</p><p class="apply">Keep practice in the work. Predict the failure, run the experiment and explain the discrepancy before reading a proposed fix. Give less experienced colleagues consequential decisions with feedback.</p>
+<div class="splitline"><a href="https://arxiv.org/abs/2601.20245v3">Shen &amp; Tamkin · Nov 23 revision ↗</a><a href="https://arxiv.org/abs/2611.31083">Raymond &amp; Dillon · Nov 23 ↗</a><a href="../index.html#traits">Traits I value</a></div>
+</article><article class="finding" id="future">
+<div class="kicker">10 / Looking ahead</div><h2>What I’d watch in 2027</h2>
+<p class="claim">My expectation is that more previously uneconomic projects will become practical for a single engineer. I also expect the cost of understanding and maintaining the result to eliminate a fair number of them.</p><p>That’s a prediction. I’d lose confidence in it if an upgrade improved benchmark scores while comparable projects still needed the same end-to-end effort, number of handoffs and specialist time.</p><p class="apply">Pick one shelved project now. Save its acceptance test and original cost estimate. At the next major release, measure effort through a supported deployment, including the time spent by everyone else.</p>
+<div class="splitline"><a href="../index.html#brief">Use the worksheet</a><a href="../labs/activity.html">Check activity trends</a><a href="../labs/threshold.html">Try a different gate</a></div>
+</article><div class="runline"><a class="action primary" href="../sources/index.html">Browse the reading list</a><a class="action" href="../archive/index.html">Citations by timestamp</a></div>
+</main>
+<footer><a href="../index.html">← The Easy Parts</a><a href="https://github.com/ThatsR4d/the-easy-parts/tree/main/docs/research">Source on GitHub ↗</a></footer>
+<script>
+const slider=document.getElementById('incidence');
+function measure(){
+ const n=+slider.value, k=Math.floor(Math.log(.05)/Math.log1p(-1/n))+1;
+ document.getElementById('period').textContent=n+' runs';
+ document.getElementById('clean').innerHTML='<strong>'+k+' clean runs</strong> to get below 5%. At '+(k-1)+' runs the chance is '+(100*(1-1/n)**(k-1)).toFixed(3)+'%. At '+k+' it’s '+(100*(1-1/n)**k).toFixed(3)+'%.';
+}
+slider.oninput=measure;measure();
+</script>
+<script id="navfit">
+(() => {
+ const menu=document.querySelector('.site-menu'), large=matchMedia('(min-width:1081px)');
+ const sync=()=>{menu.open=large.matches;};
+ sync();large.addEventListener('change',sync);
+ document.addEventListener('click',e=>{if(!large.matches&&!menu.contains(e.target))menu.open=false;});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open&&!large.matches){menu.open=false;menu.querySelector('summary').focus();}});
+})();
+</script></body>
+</html>

@@ -1,0 +1,209 @@
+```cpp
+#include <cstdio>
+#include <vector>
+#include <queue>
+#include <string>
+#include <utility>
+#include <functional>
+#include <algorithm>
+
+// Min-cost bipartite matching, starting from "everyone who can stay, stays".
+// Each phase runs one multi-source Dijkstra on reduced costs, then augments
+// along a maximal set of vertex-disjoint tight paths.
+// Lexicographic objectives are encoded in a single 64-bit weight per person.
+
+typedef long long ll;
+
+static char ibuf[1 << 16];
+static size_t ipos = 0, ilen = 0;
+
+static int gc() {
+    if (ipos == ilen) {
+        ilen = fread(ibuf, 1, sizeof(ibuf), stdin);
+        ipos = 0;
+        if (ilen == 0) return -1;
+    }
+    return (unsigned char)ibuf[ipos++];
+}
+
+static int readNonSpace() {
+    int c = gc();
+    while (c == ' ' || c == '\n' || c == '\r' || c == '\t') c = gc();
+    return c;
+}
+
+static int readInt() {
+    int c = readNonSpace();
+    int x = 0;
+    while (c >= '0' && c <= '9') {
+        x = x * 10 + (c - '0');
+        c = gc();
+    }
+    return x;
+}
+
+static void solveCase() {
+    const ll INF = (ll)4e18;
+    int mode = readNonSpace();
+    int n = readInt(), m = readInt(), e = readInt();
+
+    std::vector<ll> w(n);
+    const ll B = (ll)n + 1;
+    for (int i = 0; i < n; i++) {
+        ll prior = (readNonSpace() == '1') ? 1 : 0;
+        w[i] = (mode == 'T') ? B + prior : prior * B + 1;
+    }
+
+    std::vector<int> eu(e), ev(e), start(n + 1, 0), adj(e);
+    for (int k = 0; k < e; k++) {
+        eu[k] = readInt();
+        ev[k] = readInt();
+        start[eu[k] + 1]++;
+    }
+    for (int i = 0; i < n; i++) start[i + 1] += start[i];
+    std::vector<int> ptr(start.begin(), start.end() - 1);
+    for (int k = 0; k < e; k++) adj[ptr[eu[k]]++] = ev[k];
+
+    std::vector<int> matchP(n, -1), matchS(m, -1);
+    for (int k = 0; k < e; k++) {
+        if (eu[k] == ev[k]) {
+            matchP[eu[k]] = ev[k];
+            matchS[ev[k]] = eu[k];
+        }
+    }
+
+    std::vector<int> un;
+    for (int i = 0; i < n; i++)
+        if (matchP[i] < 0) un.push_back(i);
+
+    // Reduced cost of (i,j) is cost + pu[i] - pv[j], kept nonnegative,
+    // and zero on matched edges.
+    std::vector<ll> pu(n, 0), pv(m, 0), dist(m);
+    std::vector<char> done(m), vis(m);
+    std::vector<int> settled, zero, st;
+    typedef std::pair<ll, int> Item;
+    bool ok = true;
+
+    while (!un.empty()) {
+        std::fill(dist.begin(), dist.end(), INF);
+        std::fill(done.begin(), done.end(), 0);
+        settled.clear();
+        zero.clear();
+        std::priority_queue<Item, std::vector<Item>, std::greater<Item> > pq;
+
+        auto relax = [&](int i, ll d) {
+            const ll base = d + pu[i], wi = w[i];
+            for (int k = start[i]; k < start[i + 1]; k++) {
+                int j = adj[k];
+                ll nd = base + (j == i ? 0 : wi) - pv[j];
+                if (nd < dist[j]) {
+                    dist[j] = nd;
+                    if (nd == d) zero.push_back(j);
+                    else pq.push(Item(nd, j));
+                }
+            }
+        };
+
+        for (int i : un) relax(i, 0);
+
+        ll D = -1;
+        while (true) {
+            int j;
+            if (!zero.empty()) {
+                // Entries here always have the current minimum distance.
+                j = zero.back();
+                zero.pop_back();
+            } else if (!pq.empty()) {
+                Item t = pq.top();
+                pq.pop();
+                j = t.second;
+                if (t.first != dist[j]) continue;
+            } else {
+                break;
+            }
+            if (done[j]) continue;
+            done[j] = 1;
+            if (matchS[j] < 0) {
+                D = dist[j];
+                break;
+            }
+            settled.push_back(j);
+            relax(matchS[j], dist[j]);
+        }
+        if (D < 0) {
+            ok = false;
+            break;
+        }
+
+        // Equivalent to adding min(dist, D) everywhere, shifted by -D.
+        for (int i : un) pu[i] -= D;
+        for (int j : settled) {
+            ll delta = D - dist[j];
+            pv[j] -= delta;
+            pu[matchS[j]] -= delta;
+        }
+
+        std::fill(vis.begin(), vis.end(), 0);
+        std::copy(start.begin(), start.end() - 1, ptr.begin());
+        std::vector<int> rest;
+        for (int s : un) {
+            st.clear();
+            st.push_back(s);
+            bool found = false;
+            while (!st.empty() && !found) {
+                int i = st.back();
+                bool advanced = false;
+                while (ptr[i] < start[i + 1]) {
+                    int j = adj[ptr[i]++];
+                    if (vis[j]) continue;
+                    if ((j == i ? 0 : w[i]) + pu[i] - pv[j] != 0) continue;
+                    vis[j] = 1;
+                    if (matchS[j] < 0) found = true;
+                    else st.push_back(matchS[j]);
+                    advanced = true;
+                    break;
+                }
+                if (!advanced) st.pop_back();
+            }
+            if (found) {
+                for (int i : st) {
+                    int j = adj[ptr[i] - 1];
+                    matchP[i] = j;
+                    matchS[j] = i;
+                }
+            } else {
+                rest.push_back(s);
+            }
+        }
+        un.swap(rest);
+    }
+
+    if (!ok) {
+        puts("IMPOSSIBLE");
+        return;
+    }
+    std::string out;
+    out.reserve((size_t)n * 7 + 1);
+    for (int i = 0; i < n; i++) {
+        if (i) out += ' ';
+        out += std::to_string(matchP[i]);
+    }
+    out += '\n';
+    fwrite(out.data(), 1, out.size(), stdout);
+}
+
+int main() {
+    int t = readInt();
+    while (t-- > 0) solveCase();
+    return 0;
+}
+```
+
+```json
+[
+  {"n":4,"m":5,"prior":"0100","edges":[[3,4],[0,1],[1,1],[2,3],[0,2],[1,4],[2,2],[3,3]],"T":[2,1],"R":[3,0]},
+  {"n":5,"m":7,"prior":"00010","edges":[[0,2],[0,3],[1,5],[2,5],[2,2],[2,4],[3,6],[3,3],[4,4],[4,6]],"T":[3,1],"R":[4,0]},
+  {"n":4,"m":7,"prior":"0100","edges":[[0,1],[0,2],[1,1],[1,2],[2,1],[2,2],[3,3],[3,4],[3,5],[3,6]],"T":null,"R":null},
+  {"n":4,"m":4,"prior":"1100","edges":[[0,2],[0,1],[1,0],[1,1],[2,3],[2,2],[3,0],[3,3]],"T":[2,2],"R":[3,1]}
+]
+```

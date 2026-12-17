@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#080f17">
+<meta name="description" content="A printer may have accepted a job before the sender crashed. It remembers IDs for 30 seconds. If the receipt expired by the time your retry arrives, a second copy could print.">
+<title>Can you safely retry? · The Easy Parts</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../archive/pages.css"><link rel="stylesheet" href="../field.css">
+</head>
+<body>
+<header class="sitehead"><a class="brand" href="../index.html">The Easy Parts</a><details class="site-menu"><summary>Menu</summary><nav aria-label="Site"><a href="../guide/index.html">Guide</a><a href="../labs/index.html">Labs</a><a href="../index.html#playbook">Lessons</a><a href="../index.html#map">Map</a><a href="../research/index.html">Research</a><a href="../sources/index.html">Sources</a><a href="../recording/index.html">Transcript</a><a href="../index.html#tools">Tools</a></nav></details></header>
+<main>
+<div class="intro"><div class="kicker">Live simulation / The last second</div><h1>Can you safely retry?</h1><p>A printer may have accepted a job before the sender crashed. It remembers IDs for 30 seconds. If the receipt expired by the time your retry arrives, a second copy could print.</p></div>
+
+<section class="experiment">
+<div>
+<label class="step">First possible acceptance <output id="firstVal" for="first"></output><input id="first" type="range" min="85" max="125" value="100"></label>
+<label class="step">Maximum retry delay <output id="delayVal" for="delay"></output><input id="delay" type="range" min="0" max="20" value="4"></label>
+<div class="runline"><button id="safe">4 seconds</button><button id="edge">5 seconds</button><button id="reset">Reset</button></div>
+<div class="panel" style="padding:16px">
+<div class="row" style="justify-content:space-between"><small id="startTime"></small><small>Now · 125</small><small>145</small></div>
+<svg viewBox="0 0 300 71" id="clock" width="100%" role="img" aria-label="Earliest protection interval and latest retry"></svg>
+<p class="caption"><span class="mint">Protected interval</span> · <span class="gold">Possible arrival times</span></p>
+</div></div>
+<div class="result" aria-live="polite">
+<div class="kicker">Decision under the runbook</div><h2 id="verdict" style="margin-top:12px"></h2>
+<p id="tally"></p><div id="grid" style="display:grid;gap:2px;margin-block:16px" aria-hidden="true"></div><p class="caption">One cell per history. Each row is an arrival delay. Columns cover possible first acceptances plus a job that never arrived. Coral means a duplicate is possible.</p>
+<p id="witness"></p></div>
+</section>
+<div class="text"><h2>The endpoint forgets at expiry</h2><p>Assume a paused queue, one sender, integer seconds and atomic receipt storage. The printer keeps an ID from acceptance up to, but excluding, the expiration time. The last protected second is 129 for a job accepted at 100. A retry at 130 loses that protection.</p>
+<p>A single possible duplicate is enough to hold a job under this policy. The fraction of red cells is not a probability estimate.</p>
+<div class="runline"><button id="audit">Check the full input grid</button><output id="checked" aria-live="polite"></output></div>
+<details class="readmore"><summary>How the two checks work</summary><p>The chart runs the retry case. The full audit also tests pending and uncertain states, lifetimes from 1 to 40 seconds, and missing bounds. A separate simulation counts down retention one second at a time. It checks the decision against 21,097,440 histories across 110,880 inputs, following the December 12, 2026 Python experiment. Unknown bounds get a witness beyond every tested lifetime. No requests go to a printer.</p></details></div>
+
+</main>
+<footer><a href="../labs/index.html">← All experiments</a><a href="https://github.com/ThatsR4d/the-easy-parts/tree/main/experiments/recovery">Source on GitHub ↗</a></footer>
+<script src="recovery.js"></script>
+<script id="navfit">
+(() => {
+ const menu=document.querySelector('.site-menu'), large=matchMedia('(min-width:1081px)');
+ const sync=()=>{menu.open=large.matches;};
+ sync();large.addEventListener('change',sync);
+ document.addEventListener('click',e=>{if(!large.matches&&!menu.contains(e.target))menu.open=false;});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open&&!large.matches){menu.open=false;menu.querySelector('summary').focus();}});
+})();
+</script></body>
+</html>
