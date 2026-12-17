@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Across the same 66 tasks, the number with at least one success went from 48 to 49. Set a different bar and inspect the individual changes."><meta name="referrer" content="no-referrer">
+<title>What did the upgrade lose? · The Easy Parts</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../archive/pages.css">
+<style>
+label{display:flex;justify-content:space-between;align-items:center}input{width:100%;height:40px}output{font-size:1rem}
+.heat{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin:14px 0}
+.heat button{border:1px solid #354758;aspect-ratio:1;line-height:1;min-height:24px;padding:0;border-radius:3px;color:#8598a4}
+.heat .gain{color:var(--sea);background:#123c35}.heat .loss{background:#481e24;color:var(--warn)}
+.heat button.active{border:2px solid white}
+.bar{margin-bottom:1rem;gap:8px 14px}
+.curve{margin:12px 0 24px}.curve div{display:grid;grid-template-columns:2.2em 1fr 4em;gap:10px;align-items:center;padding:7px 0;font: .9rem var(--mono);color:var(--muted)}
+.curve span{height:14px;background:#243944}.curve i{height:100%;display:block;background:#558e83}.curve .active{color:var(--sea)}.curve .active i{background:var(--sea)}#detail h3{overflow-wrap:anywhere;font:1rem var(--mono)}
+</style></head><body>
+<header><a class="brand" href="../index.html">The Easy Parts</a><nav aria-label="Site"><a href="../index.html#map">Map</a><a href="../labs/index.html">Labs</a><a href="../archive/index.html">Sources</a><a href="../recording/index.html">Transcript</a><a href="../index.html#tools">Tools</a></nav></header>
+<main><div class="intro"><div class="kicker">03 / Evidence</div><h1>What did the upgrade lose?</h1><p>Across the same 66 tasks, the number with at least one success went from 48 to 49. Set a different bar and inspect the individual changes.</p></div>
+<section class="side">
+<div><h2>Same tasks, new system</h2>
+<label for="threshold">Minimum passes per task &nbsp; <output id="value" class="gold"></output></label>
+<input id="threshold" min="1" max="5" value="1" step="1" type="range">
+<div class="heat" id="jobs"></div>
+<div class="bar"><small class="mint" id="up"></small><small class="bad" id="down"></small><small id="same"></small></div>
+<p class="help">One square per task. Select a square to see its original score. A plus or minus means the task crossed the selected threshold.</p>
+<div class="panel" id="detail" aria-live="polite"></div></div>
+<div><h2>Buy another attempt?</h2>
+<label for="tries">Attempts per task &nbsp; <output id="number" class="gold"></output></label>
+<input id="tries" min="1" max="5" value="2" step="1" type="range">
+<div class="curve" id="bars"></div>
+<div aria-live="polite" id="cost"></div>
+<p class="help">For each task, draw a subset of the five recorded attempts without replacement. Count that task if any answer in the subset passed. This assumes perfect hindsight. Picking uniformly at random always yields 45 expected passes across the tasks.</p>
+</div>
+</section>
+<div class="text"><h2>Two lists for the next release</h2><p>Save work you’ve learned to trust. Also save work you stopped asking for, with a short note about why. Retest both lists under comparable conditions. Sample the middle too. A recording of five attempts can tell you what happened on one task. It can’t establish the reliability you need to grant more authority.</p>
+<p>Harbor, Terminal-Bench 4.1, maximum effort. <a href="https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/5/leaderboards/4-1-0/entries/2ee86a5a-01da-47d9-8d54-4e2a6829915a">Astra 6.2, November 18, 2026</a> and <a href="https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/5/leaderboards/4-1-0/entries/4dea6dbd-2b7a-4805-844d-819d0b86187e">Astra 6.3, December 12</a>. The Codex versions also changed, from 0.169.0 to 0.177.1. These snapshots alone can’t isolate a model effect.</p>
+<p><a href="https://github.com/ThatsR4d/the-easy-parts/tree/main/experiments/upgrade">Download counts, example lists and comparison script</a></p></div></main>
+<footer><a href="../labs/index.html">← All experiments</a><a href="https://github.com/ThatsR4d/the-easy-parts">Source on GitHub ↗</a></footer>
+<script>
+const trials=[["atrx-vep-crispr", 0, 4], ["batched-eval-parity", 1, 0], ["biped-contact-dynamics", 5, 5], ["bun-sourcemap-leak", 0, 0], ["cad-model", 5, 5], ["cargo-flight-dispatch", 0, 0], ["coq-block-bound", 5, 5], ["ctr-optimization", 5, 5], ["cumulative-layout-shift", 4, 5], ["data-anonymization", 0, 0], ["distributed-dedup", 5, 5], ["embedding-drift-monitor", 5, 5], ["fin-saccr-rwa", 5, 5], ["foodstuff-beta-activity", 0, 0], ["formal-crypto", 0, 5], ["fp8-rmsnorm-gemm", 5, 5], ["freecad-impeller", 0, 0], ["freecad-platform-drawing", 5, 5], ["freecad-spring-clip", 5, 5], ["freight-dispatch-shift", 0, 0], ["glycan-ms2-elucidation", 0, 0], ["gsea-proteomics", 0, 0], ["heat-pump-warranty", 4, 5], ["hof-topology-interpenetration", 5, 5], ["html-js-filter", 1, 0], ["interleaved-vigenere", 2, 0], ["intrastat-meldung", 1, 2], ["jax-speedrun-gpu", 1, 3], ["ks-solver-cpp", 5, 5], ["kv-live-surgery", 5, 5], ["lake-temp-glm", 5, 5], ["layout-config-recreation", 3, 5], ["layout-config-recreation2", 5, 5], ["legacy-utility-triage", 5, 5], ["live-database-cutover", 5, 5], ["math-eval-grader", 5, 5], ["medical-claims-processing", 0, 0], ["mp-checkpoint-consolidation", 5, 5], ["music-harmony", 2, 3], ["mvcc-lsm-compaction", 5, 2], ["nextjs-performance", 5, 5], ["ontology-kg-querying", 0, 0], ["payments-pipeline-fix", 5, 5], ["photonic-waveguide-routing", 5, 5], ["pretrain-shard-corruption", 5, 5], ["production-planning", 0, 4], ["protein-autointerp-disulfide", 0, 0], ["react-lead-form", 1, 3], ["retro-console-soc", 5, 5], ["risk-scorer-replay", 5, 5], ["roy-polymorph-cn", 0, 0], ["rs-archive-clone", 4, 5], ["satb-audio-transcription", 5, 5], ["session-window-debug", 5, 4], ["sglang-qwen-burst", 0, 0], ["shadow-relay", 5, 5], ["sound-change-cascade", 5, 5], ["takens-embedding-lean", 5, 5], ["telecom-entity-resolution", 5, 5], ["uefi-bootkit", 4, 4], ["vba-userform-port", 0, 1], ["vf2-speedup-networkx", 5, 5], ["vllm-deepseek-streaming", 0, 0], ["vpp-loss-divergence", 5, 5], ["wal-recovery-ordering", 2, 5], ["wdm-design", 5, 5]];
+const el=id=>document.getElementById(id),choose=(n,k)=>{let t=1;for(let i=0;i<k;i++)t*=(n-i)/(i+1);return t};
+const expected=[0,1,2,3,4,5].map(k=>trials.reduce((sum,[,a,b])=>sum+1-choose(5-b,k)/choose(5,k),0));
+let active=trials.findIndex(([,a,b])=>a>0&&!b);
+trials.forEach(([name,a,b],i)=>{
+ const btn=document.createElement('button');
+ btn.setAttribute('aria-label',name+' from '+a+' to '+b+' passes');btn.title=name;
+ btn.onclick=()=>{active=i;render()};el('jobs').append(btn);
+});
+function render(){
+ const k=+el('threshold').value,n=+el('tries').value;
+ el('value').textContent=k+'/5';el('number').textContent=n;
+ let gained=0,lost=0;
+ trials.forEach(([name,a,b],i)=>{
+  const btn=el('jobs').children[i],d=Number(b>=k)-Number(a>=k);
+  gained+=Number(d>0);lost+=Number(d<0);
+  btn.textContent=d>0?'+':d<0?'−':b>=k?'•':'·';
+  btn.className=(d>0?'gain':d<0?'loss':'')+(active===i?' active':'');
+  btn.setAttribute('aria-pressed',active===i)
+ });
+ el('up').textContent=gained+' gained';el('down').textContent=lost+' lost';el('same').textContent=(66-lost-gained)+' unchanged';
+ const [name,a,b]=trials[active];
+ el('detail').innerHTML='<h3>'+name+'</h3><p>Astra 6.2 &nbsp; '+a+'/5 &nbsp; → &nbsp; Astra 6.3 &nbsp; '+b+'/5</p>';
+ el('bars').innerHTML=expected.slice(1).map((v,j)=>'<div class="'+(j+1===n?'active':'')+'">'+(j+1)+'× <span><i style="width:'+v/66*100+'%"></i></span>'+v.toFixed(1)+'</div>').join('');
+ el('cost').innerHTML='<h3>'+expected[n].toFixed(1)+' expected passes out of 66</h3><p>'+n*66+' attempts in total.'+(n===1?'':' The last 66 attempts buy '+(expected[n]-expected[n-1]).toFixed(1)+' extra expected passes with a perfect grader.')+'</p>'
+}
+el('threshold').oninput=el('tries').oninput=render;render()
+</script></body></html>

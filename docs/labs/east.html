@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Directions · Lake Clinic | fictional desk exercise</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f5f3eb;color:#102e34;font:18px/1.35 system-ui,sans-serif;margin:0}
+main{width:min(1160px,96vw);margin:auto;padding:3vh 1vw}
+header,.stats,.tools,footer,nav,.change{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header,footer,small,.kicker{font:bold 13px/1.4 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+header{border-bottom:2px solid;padding-bottom:14px}
+h1{letter-spacing:-.045em;font-size:clamp(26px,3.2vw,46px);line-height:1.16;margin:1.6rem 0 .45rem}
+p{margin:.5rem 0 1rem}
+button{font:600 16px/1 system-ui;cursor:pointer;border-radius:8px;border:1px solid #96aba7;padding:14px 17px;background:#fff;color:inherit}
+button:hover,button[aria-pressed=true]{background:#113742;color:white}
+button:focus-visible{outline:4px solid #ec7a28;outline-offset:3px}
+button:disabled{color:#80928f;background:transparent;cursor:default}
+nav{justify-content:flex-start;gap:.5rem;margin:1.3rem 0}
+.kicker{color:#216552}
+.sheet{border:1px solid #cccfc6;background:#fff;border-radius:16px;overflow:hidden}
+.stats{background:#123743;color:#fff;justify-content:flex-start;padding:16px 25px;gap:3rem}
+.stats span{display:flex;align-items:center;gap:12px}
+strong{font-size:36px;line-height:1.1;color:#ffcc86;font-variant-numeric:tabular-nums}
+.stats small{margin-left:auto}
+table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto}
+th,td{padding:9px 22px;border-bottom:1px solid #e6e7e4;white-space:nowrap}
+th{font-size:14px;letter-spacing:.01em;background:#f0f3ef}
+th.selected{color:white;background:#236754}
+td.selected{background:#daeade;font-weight:650}
+td b{border-radius:5px;background:#ffe0bc;color:#773812;padding:1px 6px}
+tr.muted{color:#687978;font-style:italic}
+.change{padding:14px 22px;line-height:1.4;background:#ebf3ee;display:block}
+.tools{justify-content:flex-start;gap:8px;margin:1rem 0}
+#note{min-height:2em;font-size:16px;font-weight:600}
+footer{padding-top:12px;border-top:1px solid}
+@media(max-width:720px){.stats{gap:12px;padding:12px}.stats small{margin:0}td,th{padding:8px}body{font-size:16px}nav button,.tools button{font-size:14px;padding:12px}main{padding:12px 0}footer{font-size:11px}}
+</style><style>@media print{.return-link{display:none!important}}.return-link{padding:8px 15px;background:#09141c;color:#73e1cd;font:13px/1.5 system-ui,sans-serif;text-decoration:none;display:block;text-align:left;width:100%;box-sizing:border-box;position:relative;z-index:8}.return-link:focus,.return-link:hover{color:#fff}</style><a class="return-link" href="index.html">← All experiments &nbsp; / &nbsp; The Easy Parts</a>
+<main>
+<header><span>Lake Clinic &nbsp;/&nbsp; Front desk</span><span>Fictional data &nbsp; · &nbsp; Preview only</span></header>
+<h1 id="title"></h1>
+<div class="kicker" id="when"></div>
+<nav aria-label="Choose an example">
+<button id="slot">By appointment</button>
+<button id="arrival">By check-in</button>
+<button id="reprint">Issue a West copy</button>
+<button id="reopen">Reopen East</button>
+</nav>
+<section class="sheet">
+<div class="stats" aria-live="polite">
+<span><strong id="jobs"></strong>visits to review</span><span><strong id="copies"></strong>conflicting copies</span>
+<small id="stamp"></small></div>
+<div class="scroll"><table><thead><tr><th>Visit</th><th>Site</th><th id="a">Appointment</th><th id="b">Check-in</th><th>Use</th><th>Issued copies</th></tr></thead>
+<tbody></tbody></table></div>
+<div class="change" id="caption"></div>
+</section>
+<div class="tools">
+<button id="move">Move Ren's check-in to 11:50</button>
+<button id="use">Accept preview locally</button>
+<button id="refresh">Refresh</button>
+</div>
+<div role="status" id="note"></div>
+<footer><span>Amber = disagrees with preview</span><span>Each example resets the list · no messages sent</span></footer>
+</main>
+<script type="module">
+export function preview(visits, notices, rule) {
+  const directions = Object.fromEntries(
+    visits.filter(v => v.active).map(({ id, site, arrival }) => {
+      const west = rule && site === rule.site &&
+        arrival >= rule.start && arrival < rule.end;
+      return [id, west ? 'West' : 'East'];
+    })
+  );
+
+  const outdated = [];
+  const review = new Set();
+  for (const { id, visit, door } of notices) {
+    if (Object.hasOwn(directions, visit) && directions[visit] !== door) {
+      outdated.push(id);
+      review.add(visit);
+    }
+  }
+  return { directions, outdated: outdated.sort(), review: [...review].sort() };
+}
+
+const data={"slot": {"rule": {"site": "Lake", "start": 480, "end": 720}, "visits": [{"id": "Nia", "site": "Lake", "slot": 540, "arrival": 540, "active": true}, {"id": "Luis", "site": "Lake", "slot": 630, "arrival": 630, "active": true}, {"id": "Jo", "site": "Lake", "slot": 720, "arrival": 720, "active": true}, {"id": "Ren", "site": "Lake", "slot": 735, "arrival": 735, "active": true}, {"id": "Sam", "site": "Hill", "slot": 600, "arrival": 600, "active": true}, {"id": "Max", "site": "Lake", "slot": 600, "arrival": 600, "active": false}], "notices": [{"id": "N1", "visit": "Nia", "door": "East"}, {"id": "N2", "visit": "Nia", "door": "East"}, {"id": "L1", "visit": "Luis", "door": "East"}, {"id": "J1", "visit": "Jo", "door": "East"}, {"id": "R1", "visit": "Ren", "door": "East"}, {"id": "S1", "visit": "Sam", "door": "East"}, {"id": "M1", "visit": "Max", "door": "East"}]}, "arrival": {"rule": {"site": "Lake", "start": 480, "end": 720}, "visits": [{"id": "Nia", "site": "Lake", "slot": 540, "arrival": 525, "active": true}, {"id": "Luis", "site": "Lake", "slot": 630, "arrival": 615, "active": true}, {"id": "Jo", "site": "Lake", "slot": 720, "arrival": 705, "active": true}, {"id": "Ren", "site": "Lake", "slot": 735, "arrival": 720, "active": true}, {"id": "Sam", "site": "Hill", "slot": 600, "arrival": 585, "active": true}, {"id": "Max", "site": "Lake", "slot": 600, "arrival": 585, "active": false}], "notices": [{"id": "N1", "visit": "Nia", "door": "East"}, {"id": "N2", "visit": "Nia", "door": "East"}, {"id": "L1", "visit": "Luis", "door": "East"}, {"id": "J1", "visit": "Jo", "door": "East"}, {"id": "R1", "visit": "Ren", "door": "East"}, {"id": "S1", "visit": "Sam", "door": "East"}, {"id": "M1", "visit": "Max", "door": "East"}]}, "late": {"rule": {"site": "Lake", "start": 480, "end": 720}, "visits": [{"id": "Nia", "site": "Lake", "slot": 540, "arrival": 525, "active": true}, {"id": "Luis", "site": "Lake", "slot": 630, "arrival": 615, "active": true}, {"id": "Jo", "site": "Lake", "slot": 720, "arrival": 705, "active": true}, {"id": "Ren", "site": "Lake", "slot": 735, "arrival": 710, "active": true}, {"id": "Sam", "site": "Hill", "slot": 600, "arrival": 585, "active": true}, {"id": "Max", "site": "Lake", "slot": 600, "arrival": 585, "active": false}], "notices": [{"id": "N1", "visit": "Nia", "door": "East"}, {"id": "N2", "visit": "Nia", "door": "East"}, {"id": "L1", "visit": "Luis", "door": "East"}, {"id": "J1", "visit": "Jo", "door": "East"}, {"id": "R1", "visit": "Ren", "door": "East"}, {"id": "S1", "visit": "Sam", "door": "East"}, {"id": "M1", "visit": "Max", "door": "East"}]}, "reprint": {"rule": {"site": "Lake", "start": 480, "end": 720}, "visits": [{"id": "Nia", "site": "Lake", "slot": 540, "arrival": 525, "active": true}, {"id": "Luis", "site": "Lake", "slot": 630, "arrival": 615, "active": true}, {"id": "Jo", "site": "Lake", "slot": 720, "arrival": 705, "active": true}, {"id": "Ren", "site": "Lake", "slot": 735, "arrival": 720, "active": true}, {"id": "Sam", "site": "Hill", "slot": 600, "arrival": 585, "active": true}, {"id": "Max", "site": "Lake", "slot": 600, "arrival": 585, "active": false}], "notices": [{"id": "N1", "visit": "Nia", "door": "East"}, {"id": "N2", "visit": "Nia", "door": "East"}, {"id": "L1", "visit": "Luis", "door": "East"}, {"id": "J1", "visit": "Jo", "door": "East"}, {"id": "R1", "visit": "Ren", "door": "East"}, {"id": "S1", "visit": "Sam", "door": "East"}, {"id": "M1", "visit": "Max", "door": "East"}, {"id": "N3", "visit": "Nia", "door": "West"}]}, "reopen": {"rule": null, "visits": [{"id": "Nia", "site": "Lake", "slot": 540, "arrival": 525, "active": true}, {"id": "Luis", "site": "Lake", "slot": 630, "arrival": 615, "active": true}, {"id": "Jo", "site": "Lake", "slot": 720, "arrival": 705, "active": true}, {"id": "Ren", "site": "Lake", "slot": 735, "arrival": 720, "active": true}, {"id": "Sam", "site": "Hill", "slot": 600, "arrival": 585, "active": true}, {"id": "Max", "site": "Lake", "slot": 600, "arrival": 585, "active": false}], "notices": [{"id": "N1", "visit": "Nia", "door": "East"}, {"id": "N2", "visit": "Nia", "door": "East"}, {"id": "L1", "visit": "Luis", "door": "East"}, {"id": "J1", "visit": "Jo", "door": "East"}, {"id": "R1", "visit": "Ren", "door": "East"}, {"id": "S1", "visit": "Sam", "door": "East"}, {"id": "M1", "visit": "Max", "door": "East"}, {"id": "N3", "visit": "Nia", "door": "West"}]}}
+const $=s=>document.querySelector(s)
+const fmt=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0')
+let current,version,viewVersion,result
+const captions={
+ slot:"Jo’s appointment starts at noon. Her check-in falls inside the closure.",
+ arrival:"Nia has a paper copy and an email. The desk can review both together.",
+ late:"Ren now checks in before East reopens. Include the earlier East copy in the review.",
+ reprint:"Nia now has conflicting instructions. The original two copies still exist.",
+ reopen:"The West copy issued to Nia is now wrong. The old East copies agree again."
+}
+function show(key){
+ current=key
+ version=viewVersion=key==='late'?2:1
+ const x=data[key]
+ result=preview(x.visits,x.notices,x.rule)
+ window.snapshot=result
+ $('#title').textContent=x.rule?'East entrance closed for repairs':'Repairs postponed. East stays open.'
+ $('#when').textContent='Monday, December 21  /  Lake only'+(x.rule?'  /  8 AM until noon':'')
+ $('#stamp').textContent='List version '+viewVersion
+ $('#jobs').textContent=result.review.length
+ $('#copies').textContent=result.outdated.length
+ $('#caption').textContent=captions[key]
+ $('#a').className=key==='slot'?'selected':''
+ $('#b').className=key==='slot'?'':'selected'
+ for(const el of document.querySelectorAll('nav button'))el.setAttribute('aria-pressed',el.id===(key==='late'?'arrival':key))
+ $('tbody').replaceChildren()
+ for(const v of x.visits){
+   const row=$('tbody').insertRow()
+   const arrival=key==='slot'?data.arrival.visits.find(a=>a.id===v.id).arrival:v.arrival
+   if(!v.active)row.className='muted'
+   for(const value of [v.id,v.site,fmt(v.slot),fmt(arrival),result.directions[v.id]||'Canceled'])
+     row.insertCell().textContent=value
+   row.cells[key==='slot'?2:3].className='selected'
+   const copies=row.insertCell()
+   for(const n of x.notices.filter(n=>n.visit===v.id)){
+     const el=document.createElement(result.outdated.includes(n.id)?'b':'span')
+     el.textContent=n.door
+     el.title=n.id
+     copies.append(el,' ')
+   }
+ }
+ $('#move').disabled=key!=='arrival'
+ $('#refresh').disabled=true
+ $('#use').disabled=!['arrival','late'].includes(key)
+ $('#note').textContent=key==='arrival'?'Try moving Ren after the preview loads, then accept the old preview.':''
+}
+for(const el of document.querySelectorAll('nav button'))el.onclick=()=>show(el.id)
+$('#move').onclick=()=>{
+ version=2
+ $('#move').disabled=true
+ $('#refresh').disabled=false
+ $('#note').textContent='New list version 2 · Ren now checks in at 11:50. This tab still shows version 1.'
+}
+$('#use').onclick=()=>$('#note').textContent=version===viewVersion?'Preview accepted in this exercise. No dispatch.':'Stopped. The list changed after review. Refresh before accepting.'
+$('#refresh').onclick=()=>show('late')
+show('slot')
+</script></html>

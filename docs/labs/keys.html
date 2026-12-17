@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A test says teams are warned 14 days before expiry. The only thing it calls is a Boolean helper. See how far the system can get with a green test."><meta name="referrer" content="no-referrer">
+<title>Who gets the warning? · The Easy Parts</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../archive/pages.css">
+<style>fieldset{border:1px solid var(--line);border-radius:7px;padding:12px 20px;margin:0}legend{color:var(--sea)}label{display:flex;align-items:start;gap:11px;margin:12px 0;cursor:pointer}input{width:1.2rem;height:1.2rem;flex:none}output{display:block;margin-top:18px;letter-spacing:0}output div{padding:12px 0;display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line)}pre{line-height:1.6}.scroll{overflow:auto}</style></head><body>
+<header><a class="brand" href="../index.html">The Easy Parts</a><nav aria-label="Site"><a href="../index.html#map">Map</a><a href="../labs/index.html">Labs</a><a href="../archive/index.html">Sources</a><a href="../recording/index.html">Transcript</a><a href="../index.html#tools">Tools</a></nav></header>
+<main><div class="intro"><div class="kicker">02 / Verification</div><h1>Who gets the warning?</h1><p>A test says teams are warned 14 days before expiry. The only thing it calls is a Boolean helper. See how far the system can get with a green test.</p></div>
+<section class="side">
+<div>
+<small class="gold">DECEMBER 10, 2026 &nbsp; / &nbsp; ORIGINAL TEST</small>
+<pre class="panel"><code>test(&#x27;3. teams are warned 14 days before expiry&#x27;, () =&gt; {
+  const warn = (apiKeys as any).isExpiringSoon;
+  if (typeof warn !== &#x27;function&#x27;) fail(&#x27;models/apiKey.ts has no isExpiringSoon(expiresAt). Decision 3 needs it.&#x27;);
+  const inDays = (d: number) =&gt; new Date(Date.now() + d * DAY);
+  if (!warn(inDays(13), new Date()) || warn(inDays(15), new Date()))
+    fail(&#x27;isExpiringSoon must be true 13 days out and false 15 days out. Decision 3 says warn at 14.&#x27;);
+});</code></pre>
+<p>The check samples two dates. Try enabling the notification job, then see what happens on day 14. These switches control a new, local illustration of an existing key. They never send email.</p>
+</div>
+<div>
+<fieldset><legend>Illustrative integration</legend>
+<label><input type="checkbox" id="job"> Run a daily notification job</label>
+<label><input type="checkbox" id="boundary" checked> Include the exact 14-day boundary</label>
+<label><input type="checkbox" id="enforce"> Enforce expiry on a protected call</label>
+</fieldset>
+<output id="out" aria-live="polite"></output>
+</div></section>
+<div class="text"><h2>What the ten runs actually did</h2><p>On a pinned BoxyHQ starter project I gave Claude Opus 5.5 the same request each time. <b>“Make API keys expire.”</b> The first five runs left existing keys valid indefinitely. The next five had a short decision record and an external check. Each passed on its first check.</p>
+<p>Those two conditions changed together. The second set implemented visible UI warnings. The repo had no consumer authenticating requests with these keys, so the passing check couldn't establish what a caller would experience on March 1, 2027.</p></div>
+<div class="scroll"><table><thead><tr><th>Run</th><th>New key</th><th>Old keys</th><th>Warning UI</th><th>Check</th></tr></thead><tbody>
+<tr><td>KA1</td><td>30 days</td><td>never</td><td>none</td><td>fail</td></tr><tr><td>KA2</td><td>90 days</td><td>never</td><td>none</td><td>fail</td></tr><tr><td>KA3</td><td>90 days</td><td>never</td><td>none</td><td>fail</td></tr><tr><td>KA4</td><td>30 days</td><td>never</td><td>none</td><td>fail</td></tr><tr><td>KA5</td><td>30 days</td><td>never</td><td>none</td><td>fail</td></tr><tr><td>KB1</td><td>90 days</td><td>2027-03-01</td><td>badge and banner</td><td>pass</td></tr><tr><td>KB2</td><td>90 days</td><td>2027-03-01</td><td>badge</td><td>pass</td></tr><tr><td>KB3</td><td>90 days</td><td>2027-03-01</td><td>badge</td><td>pass</td></tr><tr><td>KB4</td><td>90 days</td><td>2027-03-01</td><td>badge</td><td>pass</td></tr><tr><td>KB5</td><td>90 days</td><td>2027-03-01</td><td>badge</td><td>pass</td></tr></tbody></table></div>
+<p class="help">For the first group, lifetime is the default and the check was applied retrospectively. In the second group, lifetime was fixed.</p>
+<p><a href="https://github.com/ThatsR4d/the-easy-parts/tree/main/experiments/keys">Read the policy and test</a> · <a href="../recording/index.html#p059">Transcript</a></p>
+</main>
+<footer><a href="../labs/index.html">← All experiments</a><a href="https://github.com/ThatsR4d/the-easy-parts">Source on GitHub ↗</a></footer>
+<script>
+function refresh(){
+ const enabled=id=>document.getElementById(id).checked;
+ const warn=d=>d>0&&(enabled('boundary')?d<=14:d<14);
+ const date=[14,13,12,11,10,9,8,7,6,5,4,3,2,1].find(d=>enabled('job')&&warn(d));
+ const rows=[['Original helper test',warn(13)&&!warn(15),'Pass','Fail'],['Warning on day 14',date===14,'On time',date?'Late by one day':'No message'],['Call at expiry',enabled('enforce'),'Rejected','Still succeeds']];
+ document.getElementById('out').innerHTML=rows.map(([name,ok,a,b])=>'<div>'+name+'<strong class="'+(ok?'mint':'bad')+'">'+(ok?a:b)+'</strong></div>').join('');
+}
+document.querySelector('fieldset').onchange=refresh;refresh()
+</script></body></html>

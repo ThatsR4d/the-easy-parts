@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+for k in A B C; do
+  mkdir -p "build$k"
+  timeout 60 ./box --ro-bind "$PWD/$k" /src --bind "$PWD/build$k" /out --chdir /src \
+    rustc --edition=2021 -C linker=gcc -O main.rs -o /out/qr
+done

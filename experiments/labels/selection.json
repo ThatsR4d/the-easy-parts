@@ -1,0 +1,8 @@
+{
+  "chrome": "158.0.8127.88",
+  "message": "Batch rejected: 1 problem to fix\nLine 999: \u201ckit_0007\u201d repeats line 7.",
+  "focused": true,
+  "line": 999,
+  "selected": "kit_0007",
+  "in_view": true
+}

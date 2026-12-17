@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Labels · Print Studio</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(3, 2.5em);
+    grid-template-rows: repeat(10, 1em);
+    gap: 0;
+    width: 8.5em;
+    height: 10.5em;
+    padding: .5em .5em 0;
+    font-size: 1in;
+    background: white;
+  }
+
+  .sticker {
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: .825em minmax(0, 1fr);
+    column-gap: .025em;
+    align-items: center;
+    padding: 0 .055em 0 .025em;
+    color: #000;
+    background: #fff;
+  }
+
+  .sticker svg {
+    display: block;
+    width: .825em;
+    height: .825em;
+    background: white;
+    shape-rendering: crispEdges;
+  }
+
+  .asset-id {
+    display: block;
+    min-width: 0;
+    font-family: "Liberation Mono", "Courier New", Courier, monospace;
+    font-size: clamp(.125em, calc(2.48em / var(--length)), .18em);
+    font-weight: 700;
+    font-variant-ligatures: none;
+    font-variant-numeric: slashed-zero tabular-nums;
+    line-height: 1.2;
+    letter-spacing: 0;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    hyphens: none;
+    text-transform: none;
+    user-select: text;
+    color: #000;
+  }
+
+  @media screen {
+    :root {
+      color-scheme: light;
+      --ink: #172c32;
+      --muted: #566c73;
+      --line: #d9e3e5;
+      --accent: #006c5b;
+      --accent-dark: #005446;
+      --soft: #e5f4ef;
+      --danger: #a12c27;
+    }
+
+    body {
+      background: #f3f6f7;
+      color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 1px solid #b8cbce;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 650;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+
+    button:hover:not(:disabled) {
+      background: #f0f7f5;
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    button:disabled {
+      opacity: .46;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #77c9ba;
+      outline-offset: 3px;
+    }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: auto;
+      padding: 19px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 13px;
+      align-items: center;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: white;
+      flex-shrink: 0;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: -.5px;
+      font-weight: 750;
+    }
+
+    h2 {
+      font-size: 18px;
+      letter-spacing: -.35px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .offline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 20px;
+      background: var(--soft);
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .offline::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(310px, 375px) minmax(0, 1fr);
+      gap: 28px;
+      padding: 30px 32px 48px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 2px 4px #1c424505;
+    }
+
+    .panel > h2 {
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .field-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 7px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 680;
+    }
+
+    .hint, .counter {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .counter {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hint {
+      margin-top: 7px;
+    }
+
+    textarea, input {
+      width: 100%;
+      background: #fcfdfd;
+      border: 1px solid #bdced1;
+      border-radius: 9px;
+      padding: 11px 12px;
+      color: var(--ink);
+    }
+
+    textarea {
+      display: block;
+      min-height: 155px;
+      height: 238px;
+      resize: vertical;
+      font: 14px/1.65 "Liberation Mono", "Courier New", monospace;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    textarea::placeholder {
+      color: #87999f;
+    }
+
+    textarea[aria-invalid="true"],
+    input[aria-invalid="true"] {
+      border-color: var(--danger);
+      background: #fffafa;
+    }
+
+    .skip-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    #skip {
+      width: 76px;
+      flex-shrink: 0;
+      font-size: 16px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #start-position {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    #error {
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 11px 13px;
+      color: var(--danger);
+      background: #fff1ef;
+      border: 1px solid #f0cbc7;
+      border-radius: 9px;
+      margin-bottom: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    #error:empty {
+      display: none;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-hint {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .settings {
+      margin-top: 22px;
+      padding-top: 19px;
+      border-top: 1px solid var(--line);
+    }
+
+    .settings h3 {
+      font-size: 13px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .settings dl {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px 12px;
+      margin: 0;
+      font-size: 12px;
+    }
+
+    .settings dt {
+      color: var(--muted);
+    }
+
+    .settings dd {
+      margin: 0;
+      font-weight: 650;
+      text-align: right;
+    }
+
+    .workspace {
+      min-width: 0;
+    }
+
+    .preview-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 0 0 14px;
+      min-height: 50px;
+    }
+
+    #summary {
+      font-size: 13px;
+      margin-top: 3px;
+      color: var(--muted);
+    }
+
+    body[data-ready="true"] #summary {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .pager button {
+      min-height: 34px;
+      width: 34px;
+      padding: 0;
+      border-radius: 8px;
+    }
+
+    #page-number {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      min-width: 83px;
+    }
+
+    .paper-surround {
+      padding: 22px;
+      border: 1px solid #d9e3e5;
+      border-radius: 16px;
+      background: #e6edef;
+    }
+
+    .paper-frame {
+      width: 100%;
+      max-width: 680px;
+      margin: auto;
+      container-type: inline-size;
+      position: relative;
+      background: white;
+      box-shadow: 0 1px 3px #193d4320, 0 7px 20px #193d4312;
+    }
+
+    .sheet {
+      font-size: calc(100cqw / 8.5);
+      height: 11em;
+    }
+
+    #sheets .sheet:not(.current) {
+      display: none;
+    }
+
+    .sticker {
+      outline: 1px solid #dce5e7;
+      outline-offset: -.5px;
+    }
+
+    .sticker.empty {
+      background: #fff;
+    }
+
+    #blank {
+      position: relative;
+    }
+
+    #blank[hidden] {
+      display: none;
+    }
+
+    .empty-message {
+      position: absolute;
+      top: 37%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 76%;
+      max-width: 300px;
+      padding: 20px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px #17383e0d;
+    }
+
+    .empty-message strong {
+      display: block;
+      color: var(--ink);
+      font-size: 15px;
+      margin-bottom: 5px;
+    }
+
+    .preview-footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px 14px;
+      padding: 12px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 880px) {
+      main {
+        grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+        gap: 18px;
+        padding: 22px 18px;
+      }
+
+      .topbar-inner {
+        padding: 16px 18px;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .paper-surround {
+        padding: 12px;
+      }
+
+      .actions button {
+        padding: 10px 8px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 620px;
+        padding: 16px 14px 32px;
+      }
+
+      .topbar-inner {
+        padding: 14px;
+      }
+
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+      }
+
+      h1 {
+        font-size: 18px;
+      }
+
+      textarea {
+        height: 175px;
+      }
+
+      .empty-message {
+        padding: 12px;
+        font-size: 12px;
+      }
+
+      .empty-message strong {
+        font-size: 13px;
+      }
+    }
+  }
+
+  @page {
+    size: letter portrait;
+    margin: 0;
+  }
+
+  @media print {
+    html, body {
+      width: 8.5in;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+
+    body:not([data-ready="true"]) {
+      display: none !important;
+    }
+
+    .screen-only,
+    #blank {
+      display: none !important;
+    }
+
+    main,
+    .workspace,
+    .paper-surround,
+    .paper-frame,
+    #sheets {
+      display: block !important;
+      width: 8.5in;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+      background: #fff;
+    }
+
+    .sheet {
+      display: grid !important;
+      width: 8.5in;
+      height: 10.5in;
+      margin: 0;
+      padding: .5in .5in 0;
+      grid-template-columns: repeat(3, 2.5in);
+      grid-template-rows: repeat(10, 1in);
+      gap: 0;
+      font-size: 1in;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .sheet + .sheet {
+      break-before: page;
+      page-break-before: always;
+    }
+
+    .sticker {
+      width: 2.5in;
+      height: 1in;
+      margin: 0;
+      border: 0;
+      outline: 0;
+      break-inside: avoid;
+    }
+
+    .asset-id {
+      font-size: clamp(9pt, calc(178.56pt / var(--length)), 12.96pt);
+    }
+  }
+</style>
+</head>
+<body>
+<header class="topbar screen-only">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h3v3h4v4h-4M14 18v3M21 14h.01"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Asset Labels</h1>
+        <p class="subtitle">Equipment identification</p>
+      </div>
+    </div>
+    <span class="offline">Offline</span>
+  </div>
+</header>
+
+<main>
+  <section class="panel screen-only" aria-labelledby="batch-heading">
+    <h2 id="batch-heading">Prepare a batch</h2>
+
+    <div class="field">
+      <div class="field-heading">
+        <label for="ids">Asset IDs</label>
+        <span class="counter" id="count">0 / 1,000</span>
+      </div>
+      <textarea id="ids" rows="10" wrap="off"
+        placeholder="000042&#10;ECG-017&#10;Pump_A12"
+        autocomplete="off" autocorrect="off" autocapitalize="off"
+        spellcheck="false"
+        aria-describedby="ids-help error"></textarea>
+      <p class="hint" id="ids-help">
+        Paste one ID per line. Each may contain 1–20 ASCII letters,
+        digits, underscores or hyphens. Case and leading zeros are preserved.
+        Blank lines are ignored.
+      </p>
+    </div>
+
+    <div class="field">
+      <div class="field-heading">
+        <label for="skip">Used stickers on the first sheet</label>
+      </div>
+      <div class="skip-row">
+        <input id="skip" type="text" inputmode="numeric" pattern="[0-9]+"
+          value="0" autocomplete="off" spellcheck="false"
+          aria-describedby="skip-help start-position error">
+        <span id="start-position">Start at row 1, column 1</span>
+      </div>
+      <p class="hint" id="skip-help">
+        Enter 0–29. Count used positions from the top left, moving
+        left to right across each row.
+      </p>
+    </div>
+
+    <div id="error" role="alert" aria-atomic="true"></div>
+
+    <div class="actions">
+      <button type="button" id="preview">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        Preview
+      </button>
+      <button type="button" id="print" class="primary" disabled>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <path d="M6 14h12v7H6zM18 12h.01"/>
+        </svg>
+        Print
+      </button>
+    </div>
+    <p class="action-hint" id="action-hint">
+      Preview validates the entire batch. Any edit requires a new preview.
+    </p>
+
+    <section class="settings" aria-labelledby="settings-heading">
+      <h3 id="settings-heading">Chrome print settings</h3>
+      <dl>
+        <dt>Paper</dt><dd>US Letter</dd>
+        <dt>Orientation</dt><dd>Portrait</dd>
+        <dt>Scale</dt><dd>100% / Actual size</dd>
+        <dt>Margins</dt><dd>None</dd>
+        <dt>Background graphics</dt><dd>On</dd>
+        <dt>Headers and footers</dt><dd>Off</dd>
+      </dl>
+      <p class="hint">
+        The sheet includes its own ½-inch top and left margins.
+        Check alignment on plain paper before using a new printer.
+      </p>
+    </section>
+  </section>
+
+  <section class="workspace" aria-labelledby="preview-heading">
+    <div class="preview-heading screen-only">
+      <div>
+        <h2 id="preview-heading">Sheet preview</h2>
+        <p id="summary" role="status" aria-live="polite" aria-atomic="true">
+          Waiting for a batch
+        </p>
+      </div>
+      <nav class="pager" aria-label="Preview sheets">
+        <button type="button" id="previous" aria-label="Previous sheet" disabled>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 6-6 6 6 6"/>
+          </svg>
+        </button>
+        <span id="page-number" aria-live="polite">Sheet — / —</span>
+        <button type="button" id="next" aria-label="Next sheet" disabled>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 6 6 6-6 6"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <div class="paper-surround">
+      <div class="paper-frame">
+        <div id="blank" class="sheet screen-only" aria-hidden="true">
+          <div class="empty-message">
+            <strong id="empty-title">Your labels will appear here</strong>
+            <span id="empty-detail">Paste your IDs and select Preview to check the sheet.</span>
+          </div>
+        </div>
+        <div id="sheets" aria-label="Validated label sheets"></div>
+      </div>
+    </div>
+
+    <div class="preview-footer screen-only">
+      <span>30 labels per sheet · 2.5 × 1 in</span>
+      <span>Guide lines do not print.</span>
+    </div>
+  </section>
+</main>
+
+<script>
+/*QR_LIBRARY*/
+</script>
+<script>
+(() => {
+  "use strict";
+
+  const byId = id => document.getElementById(id);
+  const ids = byId("ids");
+  const skip = byId("skip");
+  const previewButton = byId("preview");
+  const printButton = byId("print");
+  const sheets = byId("sheets");
+  const blank = byId("blank");
+  const error = byId("error");
+  const summary = byId("summary");
+  const count = byId("count");
+  const startPosition = byId("start-position");
+  const actionHint = byId("action-hint");
+  const pageNumber = byId("page-number");
+  const previous = byId("previous");
+  const next = byId("next");
+  const emptyTitle = byId("empty-title");
+  const emptyDetail = byId("empty-detail");
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const ID_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
+  const PER_SHEET = 30;
+  const MAX_IDS = 1000;
+  const QUIET_ZONE = 4;
+
+  let approved = null;
+  let currentPage = 0;
+
+  function emptySticker() {
+    const cell = document.createElement("div");
+    cell.className = "sticker empty";
+    cell.setAttribute("aria-hidden", "true");
+    return cell;
+  }
+
+  for (let i = 0; i < PER_SHEET; i++) {
+    blank.appendChild(emptySticker());
+  }
+
+  function readSkip(raw) {
+    if (!/^[0-9]+$/.test(raw)) return null;
+    const value = Number(raw);
+    return Number.isInteger(value) && value >= 0 && value < PER_SHEET
+      ? value
+      : null;
+  }
+
+  function updateFieldHints() {
+    const lines = ids.value.split(/\r\n?|\n/);
+    let nonempty = 0;
+
+    for (const line of lines) {
+      if (line.trim() !== "") nonempty++;
+    }
+
+    count.textContent = nonempty.toLocaleString("en-US") + " / 1,000";
+    count.style.color = nonempty > MAX_IDS ? "#a12c27" : "";
+
+    const used = readSkip(skip.value);
+    startPosition.textContent = used === null
+      ? "Enter a whole number from 0 to 29"
+      : `Start at row ${Math.floor(used / 3) + 1}, column ${used % 3 + 1}`;
+  }
+
+  function clearError() {
+    error.textContent = "";
+    ids.removeAttribute("aria-invalid");
+    skip.removeAttribute("aria-invalid");
+  }
+
+  function showError(message, field) {
+    error.textContent = message;
+    if (field) field.setAttribute("aria-invalid", "true");
+  }
+
+  function updatePager() {
+    const total = approved ? approved.pageCount : 0;
+    pageNumber.textContent = total
+      ? `Sheet ${currentPage + 1} / ${total}`
+      : "Sheet — / —";
+
+    previous.disabled = !total || currentPage === 0;
+    next.disabled = !total || currentPage >= total - 1;
+  }
+
+  function invalidate(reason = "edited") {
+    document.body.removeAttribute("data-ready");
+    approved = null;
+    printButton.disabled = true;
+    sheets.replaceChildren();
+    currentPage = 0;
+    blank.hidden = false;
+    clearError();
+    updatePager();
+
+    if (reason === "initial") {
+      summary.textContent = "Waiting for a batch";
+      emptyTitle.textContent = "Your labels will appear here";
+      emptyDetail.textContent = "Paste your IDs and select Preview to check the sheet.";
+    } else if (reason === "invalid") {
+      summary.textContent = "Batch rejected";
+      emptyTitle.textContent = "No labels generated";
+      emptyDetail.textContent = "Correct the error and preview the entire batch again.";
+    } else {
+      summary.textContent = "Preview required";
+      emptyTitle.textContent = "Ready for a new preview";
+      emptyDetail.textContent = "Select Preview to validate the current IDs and starting position.";
+    }
+
+    actionHint.textContent =
+      "Preview validates the entire batch. Any edit requires a new preview.";
+  }
+
+  function reject(message, field) {
+    invalidate("invalid");
+    showError(message, field);
+  }
+
+  function validate(rawIds, rawSkip) {
+    const used = readSkip(rawSkip);
+    if (used === null) {
+      return {
+        error: "Used stickers must be a whole number from 0 to 29.",
+        field: skip
+      };
+    }
+
+    const lines = rawIds.split(/\r\n?|\n/);
+    const seen = new Map();
+    const values = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const value = lines[i].trim();
+      if (value === "") continue;
+
+      const lineNumber = i + 1;
+
+      if (!ID_PATTERN.test(value)) {
+        return {
+          error: `Line ${lineNumber} has an invalid ID. Use 1–20 ASCII letters, digits, underscores or hyphens, with no internal spaces.`,
+          field: ids
+        };
+      }
+
+      if (seen.has(value)) {
+        return {
+          error: `Line ${lineNumber} repeats “${value}” from line ${seen.get(value)}. Each ID must appear only once.`,
+          field: ids
+        };
+      }
+
+      if (values.length >= MAX_IDS) {
+        return {
+          error: `Line ${lineNumber} exceeds the 1,000-ID limit. Split the list into smaller batches.`,
+          field: ids
+        };
+      }
+
+      seen.set(value, lineNumber);
+      values.push(value);
+    }
+
+    if (values.length === 0) {
+      return {
+        error: "Enter at least one asset ID. Blank lines do not count.",
+        field: ids
+      };
+    }
+
+    return { values, used };
+  }
+
+  function createQR(value) {
+    const q = qrcodegen.QrCode.encodeText(
+      value,
+      qrcodegen.QrCode.Ecc.MEDIUM
+    );
+
+    const size = q.size;
+    if (!Number.isInteger(size) || size < 21 || size > 177 ||
+        (size - 21) % 4 !== 0) {
+      throw new Error("Invalid QR dimensions");
+    }
+
+    const side = size + 2 * QUIET_ZONE;
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${side} ${side}`);
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    svg.setAttribute("shape-rendering", "crispEdges");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+
+    const background = document.createElementNS(SVG_NS, "rect");
+    background.setAttribute("width", String(side));
+    background.setAttribute("height", String(side));
+    background.setAttribute("fill", "#fff");
+    svg.appendChild(background);
+
+    const runs = [];
+
+    for (let y = 0; y < size; y++) {
+      let runStart = -1;
+
+      for (let x = 0; x <= size; x++) {
+        const dark = x < size ? q.getModule(x, y) : false;
+
+        if (typeof dark !== "boolean") {
+          throw new Error("Invalid QR module");
+        }
+
+        if (dark && runStart < 0) {
+          runStart = x;
+        } else if (!dark && runStart >= 0) {
+          const width = x - runStart;
+          runs.push(
+            `M${runStart + QUIET_ZONE} ${y + QUIET_ZONE}h${width}v1h-${width}z`
+          );
+          runStart = -1;
+        }
+      }
+    }
+
+    if (runs.length === 0) {
+      throw new Error("Empty QR code");
+    }
+
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("fill", "#000");
+    path.setAttribute("d", runs.join(""));
+    svg.appendChild(path);
+
+    return svg;
+  }
+
+  function createSticker(value) {
+    const sticker = document.createElement("div");
+    sticker.className = "sticker";
+
+    const text = document.createElement("span");
+    text.className = "asset-id";
+    text.style.setProperty("--length", String(value.length));
+    text.textContent = value;
+
+    sticker.append(createQR(value), text);
+    return sticker;
+  }
+
+  function buildSheets(values, used) {
+    const fragment = document.createDocumentFragment();
+    const pageCount = Math.ceil((used + values.length) / PER_SHEET);
+
+    for (let page = 0; page < pageCount; page++) {
+      const sheet = document.createElement("div");
+      sheet.className = page === 0 ? "sheet current" : "sheet";
+      sheet.setAttribute("role", "group");
+      sheet.setAttribute("aria-label", `Sheet ${page + 1} of ${pageCount}`);
+
+      for (let position = 0; position < PER_SHEET; position++) {
+        const index = page * PER_SHEET + position - used;
+
+        if (index < 0 || index >= values.length) {
+          sheet.appendChild(emptySticker());
+        } else {
+          sheet.appendChild(createSticker(values[index]));
+        }
+      }
+
+      fragment.appendChild(sheet);
+    }
+
+    return { fragment, pageCount };
+  }
+
+  function preview() {
+    invalidate();
+    updateFieldHints();
+
+    const rawIds = ids.value;
+    const rawSkip = skip.value;
+    const batch = validate(rawIds, rawSkip);
+
+    if (batch.error) {
+      reject(batch.error, batch.field);
+      return;
+    }
+
+    if (typeof qrcodegen === "undefined" ||
+        !qrcodegen ||
+        !qrcodegen.QrCode ||
+        typeof qrcodegen.QrCode.encodeText !== "function" ||
+        !qrcodegen.QrCode.Ecc ||
+        !qrcodegen.QrCode.Ecc.MEDIUM) {
+      reject("The offline QR library is unavailable. No labels can be generated or printed.");
+      return;
+    }
+
+    try {
+      const result = buildSheets(batch.values, batch.used);
+
+      if (ids.value !== rawIds || skip.value !== rawSkip) {
+        invalidate();
+        showError("The input changed during generation. Preview the batch again.");
+        return;
+      }
+
+      sheets.replaceChildren(result.fragment);
+      blank.hidden = true;
+      currentPage = 0;
+
+      approved = Object.freeze({
+        rawIds,
+        rawSkip,
+        pageCount: result.pageCount,
+        labelCount: batch.values.length
+      });
+
+      const labels = approved.labelCount;
+      const pages = approved.pageCount;
+      summary.textContent =
+        `${labels.toLocaleString("en-US")} ${labels === 1 ? "label" : "labels"} · ` +
+        `${pages} ${pages === 1 ? "sheet" : "sheets"} · ` +
+        `${batch.used} skipped`;
+
+      actionHint.textContent =
+        `Validated. Print includes all ${pages} ${pages === 1 ? "sheet" : "sheets"}.`;
+
+      updatePager();
+      document.body.setAttribute("data-ready", "true");
+      printButton.disabled = false;
+    } catch {
+      reject("QR generation failed. The entire batch was rejected and nothing is ready to print.");
+    }
+  }
+
+  function isCurrent() {
+    return approved !== null &&
+      document.body.getAttribute("data-ready") === "true" &&
+      ids.value === approved.rawIds &&
+      skip.value === approved.rawSkip &&
+      sheets.children.length === approved.pageCount;
+  }
+
+  function ensurePrintable() {
+    if (isCurrent()) return true;
+
+    const existingError = error.textContent;
+    const invalidField = ids.getAttribute("aria-invalid") === "true"
+      ? ids
+      : skip.getAttribute("aria-invalid") === "true" ? skip : null;
+
+    if (approved || sheets.childElementCount) {
+      invalidate();
+      updateFieldHints();
+      showError("The batch has changed. Select Preview again before printing.");
+    } else {
+      document.body.removeAttribute("data-ready");
+      printButton.disabled = true;
+      showError(
+        existingError || "Select Preview to validate the batch before printing.",
+        invalidField
+      );
+    }
+
+    return false;
+  }
+
+  function showPage(index) {
+    if (!isCurrent()) {
+      invalidate();
+      updateFieldHints();
+      return;
+    }
+
+    if (index < 0 || index >= approved.pageCount) return;
+
+    sheets.children[currentPage].classList.remove("current");
+    currentPage = index;
+    sheets.children[currentPage].classList.add("current");
+    updatePager();
+  }
+
+  function handleEdit() {
+    invalidate();
+    updateFieldHints();
+  }
+
+  function checkChangedValue() {
+    if (approved && !isCurrent()) handleEdit();
+    else updateFieldHints();
+  }
+
+  ids.addEventListener("input", handleEdit);
+  skip.addEventListener("input", handleEdit);
+  ids.addEventListener("change", checkChangedValue);
+  skip.addEventListener("change", checkChangedValue);
+
+  previewButton.addEventListener("click", preview);
+
+  printButton.addEventListener("click", () => {
+    if (ensurePrintable()) window.print();
+  });
+
+  previous.addEventListener("click", () => showPage(currentPage - 1));
+  next.addEventListener("click", () => showPage(currentPage + 1));
+
+  skip.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault();
+      preview();
+    }
+  });
+
+  document.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        event.key.toLowerCase() === "p") {
+      if (!ensurePrintable()) event.preventDefault();
+    }
+  }, true);
+
+  window.addEventListener("beforeprint", () => {
+    ensurePrintable();
+  });
+
+  window.addEventListener("pageshow", () => {
+    checkChangedValue();
+  });
+
+  window.addEventListener("focus", checkChangedValue);
+
+  invalidate("initial");
+  updateFieldHints();
+})();
+</script>
+</body>
+</html>

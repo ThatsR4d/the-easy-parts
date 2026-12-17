@@ -1,0 +1,308 @@
+{
+  "people": 100000,
+  "invited": 2000,
+  "load": [
+    {
+      "batch": 1,
+      "mode": "global",
+      "retry": false,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 1,
+      "mode": "global",
+      "retry": true,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 10,
+      "mode": "global",
+      "retry": false,
+      "first_ok": 200,
+      "first_stale": 1800,
+      "submissions": 2000,
+      "final": 200
+    },
+    {
+      "batch": 10,
+      "mode": "global",
+      "retry": true,
+      "first_ok": 200,
+      "first_stale": 1800,
+      "submissions": 3800,
+      "final": 2000
+    },
+    {
+      "batch": 100,
+      "mode": "global",
+      "retry": false,
+      "first_ok": 20,
+      "first_stale": 1980,
+      "submissions": 2000,
+      "final": 20
+    },
+    {
+      "batch": 100,
+      "mode": "global",
+      "retry": true,
+      "first_ok": 20,
+      "first_stale": 1980,
+      "submissions": 3980,
+      "final": 2000
+    },
+    {
+      "batch": 2000,
+      "mode": "global",
+      "retry": false,
+      "first_ok": 1,
+      "first_stale": 1999,
+      "submissions": 2000,
+      "final": 1
+    },
+    {
+      "batch": 2000,
+      "mode": "global",
+      "retry": true,
+      "first_ok": 1,
+      "first_stale": 1999,
+      "submissions": 3999,
+      "final": 2000
+    },
+    {
+      "batch": 1,
+      "mode": "bridge",
+      "retry": false,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 1,
+      "mode": "bridge",
+      "retry": true,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 10,
+      "mode": "bridge",
+      "retry": false,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 10,
+      "mode": "bridge",
+      "retry": true,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 100,
+      "mode": "bridge",
+      "retry": false,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 100,
+      "mode": "bridge",
+      "retry": true,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 2000,
+      "mode": "bridge",
+      "retry": false,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 2000,
+      "mode": "bridge",
+      "retry": true,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 1,
+      "mode": "scoped",
+      "retry": false,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 1,
+      "mode": "scoped",
+      "retry": true,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 10,
+      "mode": "scoped",
+      "retry": false,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 10,
+      "mode": "scoped",
+      "retry": true,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 100,
+      "mode": "scoped",
+      "retry": false,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 100,
+      "mode": "scoped",
+      "retry": true,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 2000,
+      "mode": "scoped",
+      "retry": false,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    },
+    {
+      "batch": 2000,
+      "mode": "scoped",
+      "retry": true,
+      "first_ok": 2000,
+      "first_stale": 0,
+      "submissions": 2000,
+      "final": 2000
+    }
+  ],
+  "matrix": {
+    "results": {
+      "bridge/bridge": {
+        "overlap": 180,
+        "lost": 0,
+        "disjoint": 42,
+        "unnecessary_rejections": 0
+      },
+      "bridge/global": {
+        "overlap": 180,
+        "lost": 0,
+        "disjoint": 42,
+        "unnecessary_rejections": 21
+      },
+      "bridge/scoped": {
+        "overlap": 180,
+        "lost": 0,
+        "disjoint": 42,
+        "unnecessary_rejections": 0
+      },
+      "global/bridge": {
+        "overlap": 180,
+        "lost": 0,
+        "disjoint": 42,
+        "unnecessary_rejections": 21
+      },
+      "global/global": {
+        "overlap": 180,
+        "lost": 0,
+        "disjoint": 42,
+        "unnecessary_rejections": 42
+      },
+      "global/scoped": {
+        "overlap": 180,
+        "lost": 90,
+        "disjoint": 42,
+        "unnecessary_rejections": 0
+      },
+      "scoped/bridge": {
+        "overlap": 180,
+        "lost": 0,
+        "disjoint": 42,
+        "unnecessary_rejections": 0
+      },
+      "scoped/global": {
+        "overlap": 180,
+        "lost": 90,
+        "disjoint": 42,
+        "unnecessary_rejections": 0
+      },
+      "scoped/scoped": {
+        "overlap": 180,
+        "lost": 0,
+        "disjoint": 42,
+        "unnecessary_rejections": 0
+      }
+    },
+    "witness": {
+      "confirmer": "global",
+      "publisher": "scoped",
+      "order": [
+        "publish",
+        "confirm"
+      ],
+      "person": 88138,
+      "accepted": 17,
+      "final": 88138
+    }
+  },
+  "injection_checks": 15,
+  "rollback": {
+    "direct": {
+      "stale_accepted": true,
+      "displayed": 17,
+      "actual": 88138
+    },
+    "bump": {
+      "stale_accepted": false,
+      "displayed": 17,
+      "actual": 88138
+    }
+  },
+  "shuttle": {
+    "read_only": 2,
+    "atomic": 1
+  }
+}

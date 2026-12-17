@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>What can you promise? | Scheduling experiment</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f5f2ea;--ink:#112727;--jade:#006553;--mint:#cdecdc;--accent:#ffbb7c}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+main{width:min(1240px,93vw);margin:3vh auto}
+header,footer,nav,.controls,.legend,.pair{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between;font:600 14px/1.3 ui-monospace,monospace}
+header{border-bottom:2px solid;padding:0 0 14px}
+button{background:transparent;color:var(--ink);padding:12px 17px;border:1px solid #9cab9d;border-radius:50px;font:600 16px system-ui;cursor:pointer}
+button:hover,button[aria-pressed=true],#next{background:var(--ink);color:white}
+button:focus-visible{outline:4px solid #b14500;outline-offset:4px}
+button:disabled{opacity:.45;cursor:default}
+nav{margin-top:23px}
+h1{letter-spacing:-.05em;font-size:clamp(30px,3.7vw,55px);line-height:1.08;margin:22px 0 8px}
+p{margin:6px 0 20px;font-size:21px}
+.grid{display:grid;align-items:center;gap:8px;grid-template-columns:.75fr repeat(var(--size),1fr)}
+.grid>div{text-align:center;font-weight:680}
+.cell{border-radius:10px;display:grid;place-content:center;height:82px;background:#eae7df;color:#817d74;font-size:22px;border:1px solid #dfddd2}
+.good{background:var(--mint);color:var(--jade);border-color:#87b69e}
+.held{background:var(--ink);color:white;border-color:var(--ink)}
+.warn{background:var(--accent);color:#50230d;border-color:#c4692e}
+.board{background:white;border-radius:20px;padding:22px 28px;border:1px solid #cfcfc4}
+.pair{flex-wrap:nowrap;gap:24px;align-items:flex-start}
+.pair>div{flex:1;min-width:0}
+.pair .cell{height:59px;font-size:17px}
+.pair h2{font-size:20px;margin:0 0 12px}
+.summary{background:var(--ink);color:var(--paper);border-radius:10px;padding:13px 20px;margin-top:17px;font-size:20px;font-weight:550}
+.summary strong{color:#92e4c6}
+.summary.bad strong{color:var(--accent)}
+.controls{margin:20px 0}
+#pos{margin-left:auto;font:600 14px monospace}
+.rail{display:flex;gap:5px;height:5px;margin:16px 0}
+.rail i{height:100%;background:#d9dad1;flex:1;border-radius:3px}
+.rail i.live{background:var(--jade)}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:21px;font-variant-numeric:tabular-nums}
+td,th{padding:15px 10px;border-bottom:1px solid #ddd}
+th{font-size:16px}
+td:first-child,th:first-child{text-align:left}
+footer{color:#415652}
+@media(max-width:750px){.pair{display:block}.pair h2{margin-top:10px}.board{padding:10px}.cell{height:60px;font-size:15px}.grid{gap:4px}.grid>div{font-size:15px}.pair .cell{height:32px}nav{gap:4px}button{font-size:13px;padding:10px}p,.summary{font-size:16px}th,td{font-size:13px;padding:7px 1px}header,footer{font-size:11px}#pos{font-size:12px}}
+</style><style>@media print{.return-link{display:none!important}}.return-link{padding:8px 15px;background:#09141c;color:#73e1cd;font:13px/1.5 system-ui,sans-serif;text-decoration:none;display:block;text-align:left;width:100%;box-sizing:border-box;position:relative;z-index:8}.return-link:focus,.return-link:hover{color:#fff}</style><a class="return-link" href="index.html">← All experiments &nbsp; / &nbsp; The Easy Parts</a>
+<main>
+<header><span>ENGINEERING &nbsp; / &nbsp; 01 &nbsp; &nbsp; FICTIONAL CLINIC</span><span>Synthetic data · local replay · 12 DEC 2026</span></header>
+<nav aria-label="Experiments"><button data-at="0">01 &nbsp; The offer</button><button data-at="6">02 &nbsp; Four runs</button><button data-at="7">03 &nbsp; A guarantee</button></nav>
+<div id="scene" aria-live="polite"></div>
+<div class="rail"></div>
+<div class="controls"><button id="back">← Back</button><button id="next">Next →</button><button id="reset">Reset</button><span id="pos"></span></div>
+<footer><span>← → step through &nbsp; · &nbsp; 1 / 2 / 3 jump to an experiment</span><span>Recorded outputs &nbsp; / &nbsp; no live bookings</span></footer>
+</main>
+<script>
+const data={"initial": [[0, 0], [0, 1], [1, 1], [1, 2], [2, 0], [2, 2]], "after": [[1, 1], [2, 2]], "hold": {"branches": [[[1, 2], [2, 3], [3, 1]], [[1, 0], [1, 2], [2, 0], [2, 3], [3, 2], [3, 3]]], "common": [[1, 2], [2, 3]]}, "later": {"branches": [[[2, 3], [3, 1]], [[2, 0], [3, 3]]], "common": []}, "locked": {"branches": [[[1, 1], [2, 2]], [[1, 2], [2, 0]]], "common": []}, "extra": {"branches": [[[1, 1], [1, 2], [2, 1], [2, 2]], [[1, 2], [2, 0]]], "common": [[1, 2]]}, "runs": [{"name": "A", "recheck": 3599.688184, "seconds": 122, "ms": 2797.182297, "tiny": 74787, "output": 240000}, {"name": "B", "recheck": 3730.150407, "seconds": 118, "ms": 2789.355244, "tiny": 74787, "output": 240000}, {"name": "C", "recheck": 3518.464118, "seconds": 166, "ms": 2799.613192, "tiny": 74787, "output": 240000}, {"name": "D", "recheck": 3044.851016, "seconds": 133, "ms": 2440.433828, "tiny": 74787, "output": 240000}]}
+const $=x=>document.querySelector(x)
+const has=(array,i,j)=>array.some(([a,b])=>a===i&&b===j)
+const grid=(picks,confirmed=[],warning=[],n=3,held=-1)=>{
+ let s='<div class="grid" style="--size:'+n+'"><div></div>'
+ for(let t=0;t<n;t++)s+='<div>'+(9+t)+':00</div>'
+ for(let i=0;i<n;i++){
+  s+='<div>'+'ABCD'[i]+'</div>'
+  for(let j=0;j<n;j++){
+   let cls='',txt='·'
+   if(has(picks,i,j)){cls='good';txt='Open'}
+   if(has(confirmed,i,j)){cls='held';txt='Booked'}
+   if(has(warning,i,j)){cls='warn';txt='Can’t attend'}
+   if(i===0&&j===held){cls='held';txt='Hold'}
+   s+='<div class="cell '+cls+'">'+txt+'</div>'
+  }
+ }
+ return s+'</div>'
+}
+const both=(x,n=3,late=false)=>{
+ return '<div class="pair">'+x.branches.map((options,i)=>'<div><h2>If A takes '+(9+i)+':00</h2>'+grid(options,late?[[1,2]]:[],[],n,i)+'</div>').join('')+'</div>'
+}
+const rows='<table><tr><th>Session</th><th>Request</th><th>Small grids</th><th>Listed pairs</th><th>Original</th><th>Replay</th></tr>'+data.runs.map(r=>'<tr><td>'+r.name+'</td><td>'+r.seconds+' s</td><td>'+r.tiny.toLocaleString('en-US')+'</td><td>'+r.output.toLocaleString('en-US')+'</td><td>'+(r.ms/1000).toFixed(3)+' s</td><td>'+(r.recheck/1000).toFixed(3)+' s</td></tr>').join('')+'</table>'
+const initial=data.initial
+const showOne=[[0,0],[1,1],[2,2]],showTwo=[[0,1],[1,2],[2,0]]
+const choices=(d)=>d.common.map(([p,t])=>'ABCD'[p]+' at '+(9+t)+':00').join(' or ')
+const scenes=[
+ ['Six options for three people','Every green cell belongs to some schedule that fits everyone.',grid(initial),'The goal is to keep <strong>three visits</strong> possible.'],
+ ['One complete schedule','Start with A at nine.',grid([],showOne),'<strong>3 booked.</strong> Everybody gets a time they can use.'],
+ ['Another complete schedule','Move A to ten. B can take eleven, leaving nine for C.',grid([],showTwo),'<strong>3 booked.</strong> Each available time has appeared in one of the two schedules.'],
+ ['Two people choose from the same screen','A takes nine from the first schedule. B takes eleven from the second.',grid([],[[0,0],[1,2]],[[2,1]]),'<strong>2 booked.</strong> Ten is free. C can only do nine or eleven.'],
+ ['Check again after A confirms','Run the calculation on the remaining people and times. Eleven drops off B’s list.',grid(data.after,[[0,0]]),'B can still take ten. <strong>All 3 visits remain possible.</strong>'],
+ ['What the button can promise','Confirm B at ten. C can now have eleven.',grid([],showOne),'<strong>3 booked.</strong> Check each request against the current schedule before committing.'],
+ ['The same assignment, four sessions','40,000 people × 40,000 times. Just 278,000 allowed pairs in a structured sparse test.',rows,'<strong>0 disagreements.</strong> Two large runs each on one machine. Request times exclude grading.'],
+ ['Hold nine and ten for A','Run the original grid both ways. Can the desk confirm another booking during the call?',both(data.locked),'<strong>No common next booking.</strong> Neither B nor C has a time that works in both branches.'],
+ ['C can now also make ten','Keep the promise to A. Just one additional acceptable time changes what the desk can do.',both(data.extra),'<strong>'+choices(data.extra)+' works in both.</strong> C can use the time A leaves open.'],
+ ['Can A keep a choice of two times?','Separate four-person test. Which next bookings work in both branches?',both(data.hold,4),'<strong>'+choices(data.hold)+'.</strong> Accept either one, then check again.'],
+ ['B takes eleven. Check again.','The remaining options have no overlap. C at noon would eliminate one of A’s promised choices.',both(data.later,4,true),'<strong>No common next booking.</strong> Wait for A to decide.']
+]
+let step=0
+function show(n){
+ step=Math.max(0,Math.min(scenes.length-1,n))
+ const [title,body,chart,status]=scenes[step]
+ $('#scene').innerHTML='<h1>'+title+'</h1><p>'+body+'</p><div class="board">'+chart+'<div class="summary '+(step===3||step===7||step===10?'bad':'')+'">'+status+'</div></div>'
+ $('#pos').textContent=(step+1)+' / '+scenes.length
+ $('.rail').innerHTML=scenes.map((_,i)=>'<i class="'+(i<=step?'live':'')+'"></i>').join('')
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',Number(x.dataset.at)===(step<6?0:step===6?6:7)))
+ $('#back').disabled=step===0
+ $('#next').disabled=step===scenes.length-1
+}
+document.querySelectorAll('nav button').forEach(x=>x.onclick=()=>show(Number(x.dataset.at)))
+$('#next').onclick=()=>show(step+1)
+$('#back').onclick=()=>show(step-1)
+$('#reset').onclick=()=>show(0)
+document.onkeydown=e=>{
+ if(e.key==='ArrowRight')show(step+1)
+ if(e.key==='ArrowLeft')show(step-1)
+ if(['1','2','3'].includes(e.key))show([0,6,7][Number(e.key)-1])
+}
+show(0)
+</script></html>

@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+ulimit -c 0
+for dataset in edges labels; do
+  for k in A B C; do
+    (ulimit -f 1048576; timeout 360 ./box --ro-bind "$PWD/build$k" /build /build/qr <"out/$dataset.in" >"out/$dataset.$k") &
+  done
+  wait
+done
+./box --ro-bind "$PWD/src" /src --chdir /src --bind "$PWD/out" /out --setenv OPENBLAS_NUM_THREADS 1 /runtime/bin/python3 score.py

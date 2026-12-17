@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Equipment labels</title>
+<style>
+@page { size: 8.5in 11in; margin: 0; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+
+/* Label geometry, shared by the preview and the printout */
+.sheet {
+  position: relative;
+  width: 8.5in;
+  height: 11in;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+}
+.label, .used {
+  position: absolute;
+  width: 2.5in;
+  height: 1in;
+  overflow: hidden;
+}
+.label {
+  background: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.label svg {
+  position: absolute;
+  left: .05in;
+  top: .08in;
+  width: .84in;
+  height: .84in;
+  display: block;
+}
+.label-id {
+  position: absolute;
+  left: .9in;
+  top: 0;
+  width: 1.54in;
+  height: 1in;
+  line-height: 1in;
+  white-space: nowrap;
+  font-family: Consolas, Menlo, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace;
+  font-weight: 700;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  color: #000;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@media screen {
+  body {
+    background: #e9eef0;
+    color: #1b2b31;
+    font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 350px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  .panel {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px;
+    background: #fff;
+    border-right: 1px solid #cbd6da;
+  }
+  h1 { margin: 0 0 20px; font-size: 1.5rem; line-height: 1.2; }
+  h2 { margin: 0 0 8px; font-size: 1rem; }
+  label { display: block; font-weight: 600; }
+  .hint { margin: 2px 0 8px; font-size: .875rem; color: #4b6069; }
+  .field { margin-bottom: 18px; }
+  textarea, input {
+    font: 1rem/1.5 Consolas, Menlo, "DejaVu Sans Mono", monospace;
+    color: inherit;
+    background: #fff;
+    border: 1px solid #7b9099;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  textarea {
+    display: block;
+    width: 100%;
+    height: 230px;
+    resize: vertical;
+    white-space: pre;
+    overflow: auto;
+  }
+  textarea::placeholder { color: #6a7d85; }
+  input { width: 90px; }
+  [aria-invalid="true"] { border-color: #b3261e; box-shadow: 0 0 0 1px #b3261e; }
+  #count { margin: 6px 0 0; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .actions button {
+    min-height: 44px;
+    border: 1px solid #0b6172;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    background: #fff;
+    color: #0b6172;
+  }
+  .actions button:hover:enabled { background: #e5f2f4; }
+  .actions #print:enabled { background: #0b6172; color: #fff; }
+  .actions #print:hover:enabled { background: #084b58; }
+  .actions button:disabled {
+    border-color: #cbd6da;
+    background: #eff3f4;
+    color: #62747c;
+    cursor: not-allowed;
+  }
+  :focus-visible { outline: 3px solid #e2991b; outline-offset: 2px; }
+  #error:empty, #status:empty { display: none; }
+  #error, #status {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: .9375rem;
+    overflow-wrap: anywhere;
+  }
+  #error { background: #fdecea; color: #7a1711; border: 1px solid #e4a7a2; }
+  #error strong { display: block; }
+  #error ul { margin: 8px 0 0; padding: 0; list-style: none; }
+  #error li + li { margin-top: 6px; }
+  #error li button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  #status { background: #e5f2f4; color: #0a4653; border: 1px solid #a9ced5; }
+  #status p { margin: 0; }
+  #status p + p { margin-top: 6px; }
+  .settings {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #cbd6da;
+    font-size: .875rem;
+  }
+  .settings dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0 0 10px; }
+  .settings dt { color: #4b6069; }
+  .settings dd { margin: 0; font-weight: 600; }
+  .settings p { margin: 0; }
+  .preview { padding: 24px; overflow-x: auto; }
+  #empty {
+    max-width: 32rem;
+    margin: 18vh auto 0;
+    text-align: center;
+    color: #4b6069;
+  }
+  #empty h2 { font-size: 1.25rem; color: #1b2b31; }
+  #empty p { margin: 0; }
+  #empty[hidden] { display: none; }
+  .page { width: 8.5in; margin: 0 auto 28px; }
+  .caption { margin: 0 0 6px; font-size: .875rem; color: #4b6069; }
+  .sheet { box-shadow: 0 1px 6px rgba(20, 45, 55, .25); }
+  .label, .used { box-shadow: inset 0 0 0 .5px #b9c7cc; }
+  .used { background: repeating-linear-gradient(135deg, #f3f5f6 0 6px, #dde4e7 6px 12px); }
+
+  @media (max-width: 800px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .panel { position: static; height: auto; border-right: 0; border-bottom: 1px solid #cbd6da; }
+    #empty { margin-top: 24px; }
+  }
+}
+
+@media print {
+  .panel, .caption, #empty { display: none !important; }
+  .app, .preview, #sheets, .page { display: block; margin: 0; padding: 0; }
+  /* Slightly under a full page so rounding cannot create a blank trailing page.
+     Labels are positioned from the top, so their placement is unaffected. */
+  .sheet { height: 10.9in; break-inside: avoid; }
+  .page + .page { break-before: page; }
+  .used { visibility: hidden; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="panel" aria-label="Label setup">
+    <h1>Equipment labels</h1>
+
+    <div class="field">
+      <label for="ids">Asset IDs</label>
+      <p class="hint" id="ids-hint">One per line, up to 1,000. Use letters, digits, _ or -, up to 20 characters each. Check that your spreadsheet kept any leading zeros.</p>
+      <textarea id="ids" aria-describedby="ids-hint count" placeholder="PUMP-00142&#10;PUMP-00143&#10;ecg_0007" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+      <p class="hint" id="count">No IDs entered</p>
+    </div>
+
+    <div class="field">
+      <label for="skip">Used stickers to skip</label>
+      <p class="hint" id="skip-hint">0 for a full sheet. Count left to right, row by row, from the top. Applies to the first sheet only.</p>
+      <input id="skip" type="number" min="0" max="29" step="1" value="0" inputmode="numeric" autocomplete="off" aria-describedby="skip-hint">
+    </div>
+
+    <div id="error" role="alert"></div>
+    <div id="status" role="status"></div>
+
+    <div class="actions">
+      <button id="preview" type="button" title="Ctrl+Enter">Preview</button>
+      <button id="print" type="button" disabled>Print</button>
+    </div>
+
+    <div class="settings">
+      <h2>Chrome print settings</h2>
+      <dl>
+        <dt>Paper size</dt><dd>Letter</dd>
+        <dt>Layout</dt><dd>Portrait</dd>
+        <dt>Scale</dt><dd>100% (actual size)</dd>
+        <dt>Headers and footers</dt><dd>Off</dd>
+        <dt>Background graphics</dt><dd>On</dd>
+      </dl>
+      <p>Try plain paper first. Hold it against a sticker sheet to check alignment, then scan a label.</p>
+    </div>
+  </section>
+
+  <main class="preview" aria-label="Print preview">
+    <div id="empty">
+      <h2 id="empty-title">No labels yet</h2>
+      <p id="empty-text">Paste your asset IDs, then choose Preview to check every label before printing.</p>
+    </div>
+    <div id="sheets"></div>
+  </main>
+</div>
+
+<script>/*QR_LIBRARY*/</script>
+<script>
+(function () {
+  "use strict";
+
+  var PER_SHEET = 30;
+  var COLUMNS = 3;
+  var MAX_IDS = 1000;
+  var MAX_LENGTH = 20;
+  var MAX_SHOWN = 8;
+  var QUIET = 4;
+  var TEXT_WIDTH_PT = 1.54 * 72;
+  var MIN_FONT_PT = 9;
+  var MAX_FONT_PT = 14;
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  function $(id) { return document.getElementById(id); }
+  var idsInput = $("ids");
+  var skipInput = $("skip");
+  var previewButton = $("preview");
+  var printButton = $("print");
+  var errorBox = $("error");
+  var statusBox = $("status");
+  var sheets = $("sheets");
+  var empty = $("empty");
+
+  var rendered = null;      // exact input values behind the labels on screen
+  var liveErrors = false;   // after a rejection, keep the error list current
+
+  function plural(n, word) {
+    return n.toLocaleString("en-US") + " " + word + (n === 1 ? "" : "s");
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function shorten(text) {
+    var chars = Array.from(text);
+    return chars.length > 32 ? chars.slice(0, 32).join("") + "…" : text;
+  }
+
+  function describeCharacter(ch) {
+    if (ch === " ") return "a space";
+    if (ch === "\t") return "a tab; paste only the ID column";
+    if (/[\u2010-\u2015\u2212]/.test(ch)) return "a special dash; use a plain hyphen (-)";
+    var code = "U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+    return /[\p{L}\p{N}\p{P}\p{S}]/u.test(ch)
+      ? "“" + ch + "” (" + code + ")"
+      : "a hidden character (" + code + ")";
+  }
+
+  function validate() {
+    var problems = [];
+    var ids = [];
+    var firstLine = new Map();
+    var entered = 0;
+
+    idsInput.value.split("\n").forEach(function (raw, index) {
+      var id = raw.trim();
+      var line = index + 1;
+      if (!id) return;
+      entered++;
+
+      var reasons = [];
+      var bad = Array.from(id).find(function (ch) { return !/^[A-Za-z0-9_-]$/.test(ch); });
+      if (bad !== undefined) reasons.push("contains " + describeCharacter(bad));
+      var length = Array.from(id).length;
+      if (length > MAX_LENGTH) reasons.push("has " + length + " characters; the limit is " + MAX_LENGTH);
+      if (firstLine.has(id)) reasons.push("repeats line " + firstLine.get(id));
+      else firstLine.set(id, line);
+
+      if (reasons.length) {
+        problems.push({ line: line, text: "“" + shorten(id) + "” " + reasons.join(", and ") + "." });
+      } else {
+        ids.push(id);
+      }
+    });
+
+    var idsBad = problems.length > 0;
+    if (entered > MAX_IDS) {
+      problems.unshift({ text: plural(entered, "ID") + " entered. The limit is 1,000 per batch." });
+      idsBad = true;
+    }
+    if (entered === 0) {
+      problems.unshift({ text: "Enter at least one asset ID." });
+      idsBad = true;
+    }
+
+    var skipText = skipInput.value;
+    var skip = /^[0-9]{1,2}$/.test(skipText) ? Number(skipText) : NaN;
+    var skipBad = !(skip >= 0 && skip < PER_SHEET);
+    if (skipBad) {
+      problems.unshift({ skip: true, text: "Enter a whole number from 0 to 29." });
+    }
+
+    return { ids: ids, skip: skip, problems: problems, idsBad: idsBad, skipBad: skipBad };
+  }
+
+  function goToLine(line) {
+    var lines = idsInput.value.split("\n");
+    var start = 0;
+    for (var i = 0; i < line - 1; i++) start += lines[i].length + 1;
+    idsInput.focus();
+    idsInput.setSelectionRange(start, start + (lines[line - 1] || "").length);
+    var lineHeight = parseFloat(getComputedStyle(idsInput).lineHeight) || 24;
+    idsInput.scrollTop = Math.max(0, (line - 3) * lineHeight);
+  }
+
+  function showProblems(result) {
+    errorBox.replaceChildren();
+    idsInput.setAttribute("aria-invalid", String(result.idsBad));
+    skipInput.setAttribute("aria-invalid", String(result.skipBad));
+    if (!result.problems.length) return;
+
+    errorBox.append(el("strong", "", "Batch rejected: " +
+      plural(result.problems.length, "problem") + " to fix"));
+    var list = el("ul");
+    result.problems.slice(0, MAX_SHOWN).forEach(function (problem) {
+      var item = el("li");
+      if (problem.line || problem.skip) {
+        var jump = el("button", "", problem.skip ? "Used stickers" : "Line " + problem.line);
+        jump.type = "button";
+        jump.addEventListener("click", function () {
+          if (problem.skip) { skipInput.focus(); skipInput.select(); }
+          else goToLine(problem.line);
+        });
+        item.append(jump, ": ");
+      }
+      item.append(problem.text);
+      list.append(item);
+    });
+    if (result.problems.length > MAX_SHOWN) {
+      list.append(el("li", "", "And " + (result.problems.length - MAX_SHOWN).toLocaleString("en-US") + " more."));
+    }
+    errorBox.append(list);
+  }
+
+  function showFailure(message) {
+    errorBox.replaceChildren(el("strong", "", "Labels not created"), message);
+  }
+
+  function setEmpty(title, text) {
+    $("empty-title").textContent = title;
+    $("empty-text").textContent = text;
+    empty.hidden = false;
+  }
+
+  function clearLabels() {
+    rendered = null;
+    sheets.replaceChildren();
+    printButton.disabled = true;
+    statusBox.replaceChildren();
+    empty.hidden = false;
+  }
+
+  function isCurrent() {
+    return rendered !== null &&
+      rendered.ids === idsInput.value &&
+      rendered.skip === skipInput.value;
+  }
+
+  function updateCount() {
+    var count = idsInput.value.split("\n").filter(function (line) { return line.trim(); }).length;
+    $("count").textContent = count ? plural(count, "ID") + " entered" : "No IDs entered";
+  }
+
+  function onEdit() {
+    updateCount();
+    if (isCurrent()) return;
+    var hadLabels = rendered !== null;
+    clearLabels();
+    if (hadLabels) {
+      setEmpty("Preview cleared", "The details changed. Choose Preview to create up-to-date labels.");
+    }
+    if (liveErrors) {
+      var result = validate();
+      showProblems(result);
+      if (!result.problems.length) {
+        liveErrors = false;
+        setEmpty("Ready to preview", "All problems are fixed. Choose Preview to create the labels.");
+      }
+    } else {
+      errorBox.replaceChildren();
+    }
+  }
+
+  function makeQr(id) {
+    var qr = qrcodegen.QrCode.encodeText(id, qrcodegen.QrCode.Ecc.MEDIUM);
+    var full = qr.size + QUIET * 2;
+    var path = "";
+    for (var y = 0; y < qr.size; y++) {
+      for (var x = 0; x < qr.size; x++) {
+        if (!qr.getModule(x, y)) continue;
+        var start = x;
+        while (x + 1 < qr.size && qr.getModule(x + 1, y)) x++;
+        var run = x - start + 1;
+        path += "M" + (start + QUIET) + " " + (y + QUIET) + "h" + run + "v1h-" + run + "z";
+      }
+    }
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + full + " " + full);
+    svg.setAttribute("shape-rendering", "crispEdges");
+    svg.setAttribute("aria-hidden", "true");
+    var background = document.createElementNS(SVG_NS, "rect");
+    background.setAttribute("width", full);
+    background.setAttribute("height", full);
+    background.setAttribute("fill", "#fff");
+    var modules = document.createElementNS(SVG_NS, "path");
+    modules.setAttribute("d", path);
+    modules.setAttribute("fill", "#000");
+    svg.append(background, modules);
+    return svg;
+  }
+
+  function place(node, slot) {
+    node.style.left = (0.5 + (slot % COLUMNS) * 2.5) + "in";
+    node.style.top = (0.5 + Math.floor(slot / COLUMNS)) + "in";
+    return node;
+  }
+
+  function makeLabel(id) {
+    var label = el("div", "label");
+    var text = el("div", "label-id", id);
+    // Monospace characters are about 0.6em wide, so 20 fit on one line at 9pt.
+    var size = Math.floor(TEXT_WIDTH_PT / (id.length * 0.605) * 10) / 10;
+    text.style.fontSize = Math.max(MIN_FONT_PT, Math.min(MAX_FONT_PT, size)) + "pt";
+    label.append(makeQr(id), text);
+    return label;
+  }
+
+  function buildSheets(ids, skip) {
+    var fragment = document.createDocumentFragment();
+    var total = Math.ceil((skip + ids.length) / PER_SHEET);
+    for (var s = 0; s < total; s++) {
+      var page = el("section", "page");
+      page.append(el("p", "caption", "Sheet " + (s + 1) + " of " + total));
+      var sheet = el("div", "sheet");
+      for (var slot = 0; slot < PER_SHEET; slot++) {
+        var index = s * PER_SHEET + slot - skip;
+        if (index >= ids.length) break;
+        sheet.append(place(index < 0 ? el("div", "used") : makeLabel(ids[index]), slot));
+      }
+      page.append(sheet);
+      fragment.append(page);
+    }
+    return { fragment: fragment, total: total };
+  }
+
+  function caseOnlyPair(ids) {
+    var seen = new Map();
+    for (var i = 0; i < ids.length; i++) {
+      var key = ids[i].toLowerCase();
+      if (seen.has(key)) return [seen.get(key), ids[i]];
+      seen.set(key, ids[i]);
+    }
+    return null;
+  }
+
+  function preview() {
+    clearLabels();
+    errorBox.replaceChildren();
+    updateCount();
+
+    var result = validate();
+    showProblems(result);
+    if (result.problems.length) {
+      liveErrors = true;
+      setEmpty("Nothing to print", "Fix the listed problems, then choose Preview again. No labels are created until the whole batch is valid.");
+      return;
+    }
+    liveErrors = false;
+
+    if (typeof qrcodegen === "undefined" || !qrcodegen.QrCode) {
+      showFailure("The QR code library is missing from this file. Get a complete copy of the app.");
+      setEmpty("Nothing to print", "QR codes cannot be created with this copy of the app.");
+      return;
+    }
+
+    try {
+      var built = buildSheets(result.ids, result.skip);
+      empty.hidden = true;
+      sheets.append(built.fragment);
+
+      var tooWide = Array.from(sheets.querySelectorAll(".label-id")).find(function (node) {
+        return node.scrollWidth > node.clientWidth + 1;
+      });
+      if (tooWide) {
+        throw new Error("“" + tooWide.textContent + "” does not fit on its label. Check Chrome's font settings, especially the minimum font size.");
+      }
+    } catch (error) {
+      clearLabels();
+      showFailure(error && error.message ? error.message : "Something went wrong while creating the labels.");
+      setEmpty("Nothing to print", "The labels could not be created, so the whole batch was stopped.");
+      return;
+    }
+
+    rendered = { ids: idsInput.value, skip: skipInput.value };
+    printButton.disabled = false;
+
+    var usedOnLast = (result.skip + result.ids.length) % PER_SHEET;
+    statusBox.append(el("p", "", plural(result.ids.length, "label") + " on " +
+      plural(built.total, "sheet") + ", ready to print."));
+    if (usedOnLast) {
+      statusBox.append(el("p", "", "To reuse the last sheet later, skip " + usedOnLast + "."));
+    }
+    var pair = caseOnlyPair(result.ids);
+    if (pair) {
+      statusBox.append(el("p", "", "Check: “" + pair[0] + "” and “" + pair[1] +
+        "” differ only in upper and lower case."));
+    }
+  }
+
+  idsInput.addEventListener("input", onEdit);
+  idsInput.addEventListener("change", onEdit);
+  skipInput.addEventListener("input", onEdit);
+  skipInput.addEventListener("change", onEdit);
+  previewButton.addEventListener("click", preview);
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || event.isComposing) return;
+    if (event.ctrlKey || event.metaKey || event.target === skipInput) {
+      event.preventDefault();
+      preview();
+    }
+  });
+
+  printButton.addEventListener("click", function () {
+    if (isCurrent()) window.print();
+    else onEdit();
+  });
+
+  // Also covers Ctrl+P and the browser menu: outdated labels are removed first.
+  window.addEventListener("beforeprint", function () {
+    if (!isCurrent()) {
+      clearLabels();
+      setEmpty("No labels to print", "Choose Preview first. Only an up-to-date preview can be printed.");
+    }
+  });
+
+  window.addEventListener("pageshow", onEdit);
+  updateCount();
+})();
+</script>
+</body>
+</html>

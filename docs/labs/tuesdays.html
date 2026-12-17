@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four Tuesdays · A scheduling experiment</title>
+<style>
+:root{--ink:#142f32;--faint:#526565;--rim:#b6c3b9;--teal:#075d53;--bg:#f5f2e9;--slip:#fffefa;--coral:#ae3b21;--mono:'Liberation Mono','Courier New',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Inter',Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1310px;margin:0 auto;padding:22px 4vw 12px}
+.top,nav,.hero,.row,.group,.line,footer,.tags{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.top,.hero,footer,.row{justify-content:space-between}
+.top{padding-bottom:13px;border-bottom:1px solid var(--rim)}
+.mark{font-weight:760;letter-spacing:-.5px;display:flex;gap:10px;align-items:center}
+.logo{width:27px;height:27px;background:repeating-linear-gradient(to right, var(--teal) 0 5px,transparent 5px 7px);transform:skew(-12deg);position:relative}
+.logo:after{content:"";position:absolute;top:0;left:14px;width:5px;height:27px;background:#e17d42}
+button,select{cursor:pointer;color:inherit;background:transparent;border:1px solid var(--rim);font:600 14px/1.3 'Inter',Arial,sans-serif;padding:10px 14px;white-space:nowrap;border-radius:7px}
+button:hover,select:hover{border-color:var(--teal);background:#e8ece2}
+button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid #df8a48;outline-offset:3px}
+nav{gap:4px}nav button{font-size:13px;padding:8px 11px;border-color:transparent}
+small,label,footer,.rubric,dt{font:700 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:1.1px;color:var(--faint)}
+small em{background:#d6eae0;color:var(--teal);font-style:normal;padding:5px 8px;border-radius:4px}
+.hero{align-items:end;margin:26px 0 17px}
+h1,h2,p,dl,dd{margin:0}h1{font:500 clamp(40px,4.6vw,72px)/1.1 Georgia,serif;letter-spacing:-.048em}
+h2{font-size:clamp(26px,2.5vw,39px);letter-spacing:-1.3px;line-height:1.11}
+.hero p{max-width:480px;color:var(--faint);font-size:16px}
+.controls{justify-content:space-between;margin:0 0 16px}
+.panel{border:1px solid #c8cdc1;border-radius:15px;background:var(--slip);padding:24px;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(264px,1fr);gap:16px}
+aside.panel{background:var(--ink);border-color:var(--ink);color:#fffdf4;display:flex;flex-direction:column;gap:16px}
+aside p{color:#e5eeea;max-width:40ch}aside small{color:#a5d4c7}
+aside .note{border-top:1px solid #527271;padding-top:15px;margin-top:auto;font-size:14px;color:#daebe0}
+.scale{color:var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.dates{margin-top:20px}
+.dates span{font:bold 13px var(--mono);text-align:center;background:#efeee7;color:#536463;padding:8px 0;border-radius:6px}
+.track{position:relative;margin-top:6px;--gap:9px;--w:calc((100% - 3 * var(--gap))/4)}
+.slot,.name{height:72px;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.slot{border:1px dashed #96a399;color:#647775;background:repeating-linear-gradient(-45deg,#f3f4ec,#f3f4ec 6px,#f9f9f2 6px,#f9f9f2 12px);font:700 13px var(--mono)}
+.name{position:absolute;top:0;width:var(--w);left:0;background:var(--ink);color:white;transition:left .45s cubic-bezier(.22,.61,.36,1);font-size:23px;font-weight:700;letter-spacing:-.6px}
+.name small{font-size:10.5px;letter-spacing:.3px;color:inherit}
+.name[data-id="1"]{background:#0a746a}
+.name[data-id="2"]{background:#355885}
+.name[data-id="3"]{background:#ffba70;color:#492c21}
+.label{margin-top:16px;font-size:12px;color:#56645e;font-weight:700}
+.travel{display:flex;gap:10px;align-items:center;background:#fff1db;padding:10px 12px;font-size:14px;margin:17px 0 0;border-radius:7px;color:#713314}
+.travel:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--coral);flex:none}
+.travel.ok{background:#e3f2e7;color:#155345}.ok:before{background:var(--teal)}
+.metrics{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:12px;padding-top:16px;margin-top:20px;border-top:1px solid var(--rim)}
+dt{font-size:11px;letter-spacing:.6px}dd{font-weight:650;font-size:40px;line-height:1.15;letter-spacing:-1.9px}
+.metrics div+div{border-left:1px solid #ccd4cd;padding-left:16px}
+dd span{color:var(--faint);font-size:.65em}
+footer{margin-top:16px;padding:14px 0;border-top:1px solid var(--rim);font-size:11px}
+table{border-collapse:collapse;width:100%;text-align:left;margin-top:18px}
+td,th{padding:14px 4px;font-size:15px;border-bottom:1px solid #d4d8cd}
+td:last-child,th:last-child{text-align:right;font-weight:650}
+th{font:700 12px var(--mono);text-transform:uppercase;color:var(--faint)}
+code{font:14px var(--mono);overflow-wrap:anywhere}
+.qr{display:flex;gap:20px;align-items:center;margin:18px 0}
+canvas{width:min(44%,250px);height:auto;image-rendering:pixelated;border:1px solid #ecece4}
+.token{display:grid;gap:12px;min-width:0}
+.success,.stop{font-weight:700;display:block}.success{color:var(--teal)}.stop{color:var(--coral)}
+.extra{font-size:14px;color:var(--faint);max-width:80ch;margin-top:15px}
+@media(max-height:790px) and (min-width:901px){main{padding-top:12px}.hero{margin:12px 0}.hero h1{font-size:45px}.hero p{font-size:15px}.panel{padding:18px}.slot,.name{height:56px}.dates{margin-top:12px}.label{margin-top:10px}.travel,.metrics{margin-top:10px}.metrics{padding-top:9px}.top{padding-bottom:8px}footer{padding:8px 0;margin-top:10px}dd{font-size:34px}aside p{font-size:15px}.controls{margin-bottom:12px}}
+@media(max-width:1040px){.hero p{max-width:100%;font-size:15px}.hero{gap:6px}.layout{grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr)}.panel{padding:17px}.top>small{display:none}.group{gap:5px}button,select{font-size:13px;padding:9px}}
+@media(max-width:900px){.layout{grid-template-columns:100%}main{padding:16px}.hero{margin:16px 0}aside p{max-width:none}nav button{padding:7px}.panel{padding:15px}.grid{gap:5px}.track{--gap:5px}.name{font-size:19px}.name small{font-size:9px}.dates span{font-size:12px}.slot,.name{height:57px}.metrics{gap:6px}dd{font-size:32px}dt{font-size:10px;letter-spacing:.1px}.metrics div+div{padding-left:8px}td{font-size:13px}nav{gap:1px}label{font-size:11px}.qr{gap:12px}}
+@media(prefers-reduced-motion:reduce){.name{transition:none}}
+nav button{font-size:13px;padding:8px}
+.pick{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:6px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rim)}
+.pick b{font-size:clamp(20px,2.6vw,34px);font-family:Georgia,serif;font-weight:500}
+.ink,.wax,.muted{display:flex;align-items:center;justify-content:center;padding:13px 3px;font-size:15px;font-weight:bold;border-radius:5px;text-align:center}
+.ink,.dot.ok{background:var(--teal);color:white}.muted{background:#f1f0ea;color:#636351}.wax,.dot.wait{background:#ffba70;color:#492c21}
+.wall{margin:14px 0;display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.dot{display:grid;place-items:center;height:clamp(24px,4.5vh,47px);border-radius:4px;background:#eeede7;font:600 13px var(--mono);color:#626554}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:14px 0 0;font:600 13px var(--mono)}
+.mini div{padding:8px 0;text-align:center;border-radius:4px;line-height:1.35}
+label input{display:block;width:100%;font:600 18px var(--mono);border-radius:5px;border:1px solid var(--rim);color:var(--ink);padding:10px;margin:6px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:19px}
+#value{font:600 26px var(--mono);color:var(--teal)}
+@media(max-width:1180px){.top>small{display:none}}
+@media(max-width:900px){.pick small{font-size:10px}.ink,.wax,.muted{font-size:13px}.wall{gap:3px}.dot{font-size:12px}.controls{gap:7px}button,select{white-space:normal;max-width:100%}.group{max-width:100%}nav{gap:2px}.qr{flex-wrap:wrap}.qr canvas{width:42%}}
+</style>
+</head>
+<body><style>@media print{.return-link{display:none!important}}.return-link{padding:8px 15px;background:#09141c;color:#73e1cd;font:13px/1.5 system-ui,sans-serif;text-decoration:none;display:block;text-align:left;width:100%;box-sizing:border-box;position:relative;z-index:8}.return-link:focus,.return-link:hover{color:#fff}</style><a class="return-link" href="index.html">← All experiments &nbsp; / &nbsp; The Easy Parts</a>
+<main>
+<header class="top"><div class="mark"><i class="logo"></i> Four Tuesdays</div><nav aria-label="Experiments"></nav><small><em>Lab</em> &nbsp;12 Dec 2026</small></header>
+<div class="hero"><h1></h1><p id="sub"></p></div>
+<div class="row controls"></div>
+<div class="layout"><div class="panel" id="canvas"></div><aside class="panel" aria-live="polite"></aside></div>
+<footer><span>Invented appointments · same eligibility and priority · no patient data</span><span>Keys 1–8 &nbsp; / &nbsp; Offline replay</span></footer>
+</main>
+<script>
+const data={"calendar":[{"ride":1,"choices":[[1,2],[2,3],[1,3,4],[0,1]],"before":{"slots":[2,3,4,0],"advanced":0,"days":0,"booked":3},"big":{"slots":[2,3,1,0],"advanced":1,"days":21,"booked":3},"moves":{"slots":[1,2,3,0],"advanced":3,"days":21,"booked":3},"book":{"slots":[2,3,4,1],"advanced":0,"days":0,"booked":4}},{"ride":2,"choices":[[1,2],[2,3],[1,3,4],[0,2]],"before":{"slots":[2,3,4,0],"advanced":0,"days":0,"booked":3},"big":{"slots":[2,3,1,0],"advanced":1,"days":21,"booked":3},"moves":{"slots":[1,2,3,0],"advanced":3,"days":21,"booked":3},"book":{"slots":[1,3,4,2],"advanced":1,"days":7,"booked":4}},{"ride":3,"choices":[[1,2],[2,3],[1,3,4],[0,3]],"before":{"slots":[2,3,4,0],"advanced":0,"days":0,"booked":3},"big":{"slots":[2,3,1,0],"advanced":1,"days":21,"booked":3},"moves":{"slots":[1,2,3,0],"advanced":3,"days":21,"booked":3},"book":{"slots":[1,2,4,3],"advanced":2,"days":14,"booked":4}},{"ride":4,"choices":[[1,2],[2,3],[1,3,4],[0,4]],"before":{"slots":[2,3,4,0],"advanced":0,"days":0,"booked":3},"big":{"slots":[2,3,1,4],"advanced":1,"days":21,"booked":4},"moves":{"slots":[1,2,3,4],"advanced":3,"days":21,"booked":4},"book":{"slots":[1,2,3,4],"advanced":3,"days":21,"booked":4}}],"cuts":[{"first":"Ari","phase":"before","after_crash":[2,3,4,0],"other":"booked","replay":"unavailable","final":[2,3,1,0]},{"first":"Cal","phase":"before","after_crash":[2,3,4,0],"other":"booked","replay":"unavailable","final":[1,3,4,0]},{"first":"Ari","phase":"after","after_crash":[1,3,4,0],"other":"unavailable","replay":"booked","final":[1,3,4,0]},{"first":"Cal","phase":"after","after_crash":[2,3,1,0],"other":"unavailable","replay":"booked","final":[2,3,1,0]}],"scan":{"old":"1111111001101010001111111100000100100111100100000110111010111000010010111011011101011010100101011101101110101011101000101110110000010101100110010000011111111010101010101111111000000001111001110000000010111110000101011011111000010110000010010000101110100001110010000101110100111111000100100011001010111000101000010101001110111100101011100101011000110010000110101001011111110111011100101001001101100001101011111110111111111111100000000110000001000100001111111001111100101010011100000101011000110001100110111010101111011111101001011101011001010001111011101110101010010001000010110000010001010101110010011111111010001111010100111","new":"1111111000110010001111111100000100110110110100000110111010111110010010111011011101010010110101011101101110101000000000101110110000010100100010010000011111111010101010101111111000000001111101100000000010111110000011001011111000100010100001010010001110001110101101100111110000110110001100110110101010111001011001010111001010101101010001000100011010001010101110011001011001010011001010101001001011100011101010110000110111111110000000000110000101000110101111111000011100101010101100000101011001110001000110111010101111111111111001011101011001000101111011101110101010110101000110110000010001010101110010011111111011100101010010111","old_decode":"de88e3475f4755d486502b3a","new_decode":"9194cb85e79731a892a1b3c0","after":null,"now":["Bo",2],"backfill":["Dee",3]},"ties":{"A":{"113.2":[[14,0,21],[0,14,21],[14,0,21]],"123.2":[[0,21,14],[14,0,21],[14,21,0]],"131.1":[[0,21,14],[0,21,14],[14,21,0]],"132.1":[[0,14,21],[14,0,21],[14,21,0]],"133.1":[[0,14,21],[0,21,14],[14,21,0]],"133.2":[[0,14,21],[0,14,21],[14,21,0]],"213.2":[[21,0,14],[0,14,21],[21,14,0]],"223.2":[[0,21,14],[21,0,14],[21,0,14]],"231.1":[[21,0,14],[0,21,14],[21,14,0]],"232.1":[[0,14,21],[0,14,21],[21,14,0]],"233.1":[[0,14,21],[0,21,14],[21,14,0]],"233.2":[[0,14,21],[0,14,21],[21,14,0]],"311.0":[[21,14,0],[21,14,0],[21,14,0]],"312.0":[[0,14,21],[0,14,21],[21,14,0]],"313.0":[[0,14,21],[0,14,21],[21,14,0]],"313.2":[[0,14,21],[0,14,21],[21,14,0]],"321.0":[[0,21,14],[0,21,14],[14,21,0]],"322.0":[[14,21,0],[14,21,0],[14,21,0]],"323.0":[[0,21,14],[0,21,14],[14,21,0]],"323.2":[[0,21,14],[0,21,14],[14,21,0]],"331.0":[[21,14,0],[0,21,14],[14,21,0]],"331.1":[[21,14,0],[21,14,0],[14,21,0]],"332.0":[[0,14,21],[14,21,0],[14,21,0]],"332.1":[[0,14,21],[0,14,21],[14,21,0]],"333.0":[[0,14,21],[0,21,14],[14,21,0]],"333.1":[[0,14,21],[0,14,21],[14,21,0]],"333.2":[[0,14,21],[0,14,21],[14,21,0]]},"B":{"113.2":[[0,14,21],[0,14,21],[14,0,21]],"123.2":[[0,21,14],[0,21,14],[14,21,0]],"131.1":[[0,21,14],[0,21,14],[14,21,0]],"132.1":[[0,14,21],[0,14,21],[14,21,0]],"133.1":[[14,21,0],[14,21,0],[14,21,0]],"133.2":[[14,21,0],[14,21,0],[14,21,0]],"213.2":[[21,0,14],[21,0,14],[21,14,0]],"223.2":[[0,21,14],[0,21,14],[21,0,14]],"231.1":[[0,21,14],[0,21,14],[21,14,0]],"232.1":[[0,14,21],[0,14,21],[21,14,0]],"233.1":[[21,14,0],[21,14,0],[21,14,0]],"233.2":[[21,14,0],[0,21,14],[21,14,0]],"311.0":[[21,0,14],[21,0,14],[21,14,0]],"312.0":[[14,0,21],[14,0,21],[21,14,0]],"313.0":[[0,14,21],[0,14,21],[21,14,0]],"313.2":[[0,14,21],[0,14,21],[21,14,0]],"321.0":[[21,0,14],[21,0,14],[14,21,0]],"322.0":[[14,0,21],[14,0,21],[14,21,0]],"323.0":[[21,0,14],[21,0,14],[14,21,0]],"323.2":[[21,0,14],[21,0,14],[14,21,0]],"331.0":[[0,21,14],[0,21,14],[14,21,0]],"331.1":[[0,21,14],[21,0,14],[14,21,0]],"332.0":[[0,14,21],[0,14,21],[14,21,0]],"332.1":[[0,14,21],[14,0,21],[14,21,0]],"333.0":[[21,0,14],[0,21,14],[14,21,0]],"333.1":[[21,0,14],[21,0,14],[14,21,0]],"333.2":[[21,0,14],[21,0,14],[14,21,0]]},"C":{"113.2":[[14,0,21],[0,14,21],[14,0,21]],"123.2":[[0,21,14],[14,0,21],[14,21,0]],"131.1":[[0,21,14],[0,21,14],[14,21,0]],"132.1":[[0,14,21],[14,0,21],[14,21,0]],"133.1":[[0,14,21],[0,21,14],[14,21,0]],"133.2":[[0,14,21],[0,14,21],[14,21,0]],"213.2":[[21,0,14],[0,14,21],[21,14,0]],"223.2":[[0,21,14],[21,0,14],[21,0,14]],"231.1":[[21,0,14],[0,21,14],[21,14,0]],"232.1":[[0,14,21],[0,14,21],[21,14,0]],"233.1":[[0,14,21],[0,21,14],[21,14,0]],"233.2":[[0,14,21],[0,14,21],[21,14,0]],"311.0":[[21,14,0],[21,14,0],[21,14,0]],"312.0":[[0,14,21],[0,14,21],[21,14,0]],"313.0":[[0,14,21],[0,14,21],[21,14,0]],"313.2":[[0,14,21],[0,14,21],[21,14,0]],"321.0":[[0,21,14],[0,21,14],[14,21,0]],"322.0":[[14,21,0],[14,21,0],[14,21,0]],"323.0":[[0,21,14],[0,21,14],[14,21,0]],"323.2":[[0,21,14],[0,21,14],[14,21,0]],"331.0":[[21,14,0],[0,21,14],[14,21,0]],"331.1":[[21,14,0],[21,14,0],[14,21,0]],"332.0":[[0,14,21],[14,21,0],[14,21,0]],"332.1":[[0,14,21],[0,14,21],[14,21,0]],"333.0":[[0,14,21],[0,21,14],[14,21,0]],"333.1":[[0,14,21],[0,14,21],[14,21,0]],"333.2":[[0,14,21],[0,14,21],[14,21,0]]},"D":{"113.2":[[0,14,21],[0,14,21],[14,0,21]],"123.2":[[0,21,14],[0,21,14],[14,21,0]],"131.1":[[0,21,14],[0,21,14],[14,21,0]],"132.1":[[0,14,21],[0,14,21],[14,21,0]],"133.1":[[0,21,14],[0,21,14],[14,21,0]],"133.2":[[0,21,14],[0,21,14],[14,21,0]],"213.2":[[21,0,14],[21,0,14],[21,14,0]],"223.2":[[0,21,14],[0,21,14],[21,0,14]],"231.1":[[0,21,14],[0,21,14],[21,14,0]],"232.1":[[0,14,21],[0,14,21],[21,14,0]],"233.1":[[0,21,14],[0,21,14],[21,14,0]],"233.2":[[0,21,14],[0,21,14],[21,14,0]],"311.0":[[21,14,0],[21,14,0],[21,14,0]],"312.0":[[0,14,21],[0,14,21],[21,14,0]],"313.0":[[21,0,14],[21,0,14],[21,14,0]],"313.2":[[21,0,14],[21,0,14],[21,14,0]],"321.0":[[0,21,14],[0,21,14],[14,21,0]],"322.0":[[14,21,0],[14,21,0],[14,21,0]],"323.0":[[21,0,14],[21,0,14],[14,21,0]],"323.2":[[21,0,14],[21,0,14],[14,21,0]],"331.0":[[21,0,14],[21,0,14],[14,21,0]],"331.1":[[21,0,14],[21,0,14],[14,21,0]],"332.0":[[21,14,0],[14,0,21],[14,21,0]],"332.1":[[21,14,0],[14,21,0],[14,21,0]],"333.0":[[21,0,14],[21,0,14],[14,21,0]],"333.1":[[21,0,14],[21,0,14],[14,21,0]],"333.2":[[21,0,14],[21,0,14],[14,21,0]]},"E":{"113.2":[[0,14,21],[0,14,21],[14,0,21]],"123.2":[[0,21,14],[0,21,14],[14,21,0]],"131.1":[[0,21,14],[0,21,14],[14,21,0]],"132.1":[[0,14,21],[0,14,21],[14,21,0]],"133.1":[[0,21,14],[0,21,14],[14,21,0]],"133.2":[[0,21,14],[0,21,14],[14,21,0]],"213.2":[[21,0,14],[21,0,14],[21,14,0]],"223.2":[[0,21,14],[0,21,14],[21,0,14]],"231.1":[[0,21,14],[0,21,14],[21,14,0]],"232.1":[[0,14,21],[0,14,21],[21,14,0]],"233.1":[[0,21,14],[0,21,14],[21,14,0]],"233.2":[[0,21,14],[0,21,14],[21,14,0]],"311.0":[[21,14,0],[21,14,0],[21,14,0]],"312.0":[[0,14,21],[0,14,21],[21,14,0]],"313.0":[[21,0,14],[21,0,14],[21,14,0]],"313.2":[[21,0,14],[21,0,14],[21,14,0]],"321.0":[[0,21,14],[0,21,14],[14,21,0]],"322.0":[[14,21,0],[14,21,0],[14,21,0]],"323.0":[[21,0,14],[21,0,14],[14,21,0]],"323.2":[[21,0,14],[21,0,14],[14,21,0]],"331.0":[[21,0,14],[21,0,14],[14,21,0]],"331.1":[[21,0,14],[21,0,14],[14,21,0]],"332.0":[[21,14,0],[14,0,21],[14,21,0]],"332.1":[[21,14,0],[14,21,0],[14,21,0]],"333.0":[[21,0,14],[21,0,14],[14,21,0]],"333.1":[[21,0,14],[21,0,14],[14,21,0]],"333.2":[[21,0,14],[21,0,14],[14,21,0]]},"F":{"113.2":[[14,0,21],[0,14,21],[14,0,21]],"123.2":[[0,21,14],[14,0,21],[14,21,0]],"131.1":[[0,21,14],[0,21,14],[14,21,0]],"132.1":[[0,14,21],[14,0,21],[14,21,0]],"133.1":[[0,14,21],[0,21,14],[14,21,0]],"133.2":[[0,14,21],[0,14,21],[14,21,0]],"213.2":[[21,0,14],[0,14,21],[21,14,0]],"223.2":[[0,21,14],[21,0,14],[21,0,14]],"231.1":[[21,0,14],[0,21,14],[21,14,0]],"232.1":[[0,14,21],[0,14,21],[21,14,0]],"233.1":[[0,14,21],[0,21,14],[21,14,0]],"233.2":[[0,14,21],[0,14,21],[21,14,0]],"311.0":[[21,14,0],[21,14,0],[21,14,0]],"312.0":[[0,14,21],[0,14,21],[21,14,0]],"313.0":[[0,14,21],[0,14,21],[21,14,0]],"313.2":[[0,14,21],[0,14,21],[21,14,0]],"321.0":[[0,21,14],[0,21,14],[14,21,0]],"322.0":[[14,21,0],[14,21,0],[14,21,0]],"323.0":[[0,21,14],[0,21,14],[14,21,0]],"323.2":[[0,21,14],[0,21,14],[14,21,0]],"331.0":[[21,14,0],[0,21,14],[14,21,0]],"331.1":[[21,14,0],[21,14,0],[14,21,0]],"332.0":[[0,14,21],[14,21,0],[14,21,0]],"332.1":[[0,14,21],[0,14,21],[14,21,0]],"333.0":[[0,14,21],[0,21,14],[14,21,0]],"333.1":[[0,14,21],[0,14,21],[14,21,0]],"333.2":[[0,14,21],[0,14,21],[14,21,0]]},"G":{"113.2":[[0,14,21],[0,14,21],[14,0,21]],"123.2":[[0,21,14],[0,21,14],[14,21,0]],"131.1":[[0,21,14],[0,21,14],[14,21,0]],"132.1":[[0,14,21],[0,14,21],[14,21,0]],"133.1":[[0,21,14],[0,21,14],[14,21,0]],"133.2":[[0,21,14],[0,21,14],[14,21,0]],"213.2":[[21,0,14],[21,0,14],[21,14,0]],"223.2":[[0,21,14],[0,21,14],[21,0,14]],"231.1":[[0,21,14],[0,21,14],[21,14,0]],"232.1":[[0,14,21],[0,14,21],[21,14,0]],"233.1":[[0,21,14],[0,21,14],[21,14,0]],"233.2":[[0,21,14],[0,21,14],[21,14,0]],"311.0":[[21,14,0],[21,14,0],[21,14,0]],"312.0":[[0,14,21],[0,14,21],[21,14,0]],"313.0":[[21,0,14],[21,0,14],[21,14,0]],"313.2":[[21,0,14],[21,0,14],[21,14,0]],"321.0":[[0,21,14],[0,21,14],[14,21,0]],"322.0":[[14,21,0],[14,21,0],[14,21,0]],"323.0":[[21,0,14],[21,0,14],[14,21,0]],"323.2":[[21,0,14],[21,0,14],[14,21,0]],"331.0":[[21,0,14],[21,0,14],[14,21,0]],"331.1":[[21,0,14],[21,0,14],[14,21,0]],"332.0":[[21,14,0],[14,0,21],[14,21,0]],"332.1":[[21,14,0],[14,21,0],[14,21,0]],"333.0":[[21,0,14],[21,0,14],[14,21,0]],"333.1":[[21,0,14],[21,0,14],[14,21,0]],"333.2":[[21,0,14],[21,0,14],[14,21,0]]},"H":{"113.2":[[14,0,21],[0,14,21],[14,0,21]],"123.2":[[0,21,14],[14,0,21],[14,21,0]],"131.1":[[0,21,14],[0,21,14],[14,21,0]],"132.1":[[0,14,21],[14,0,21],[14,21,0]],"133.1":[[0,14,21],[0,21,14],[14,21,0]],"133.2":[[0,14,21],[0,14,21],[14,21,0]],"213.2":[[21,0,14],[0,14,21],[21,14,0]],"223.2":[[0,21,14],[21,0,14],[21,0,14]],"231.1":[[21,0,14],[0,21,14],[21,14,0]],"232.1":[[0,14,21],[0,14,21],[21,14,0]],"233.1":[[0,14,21],[0,21,14],[21,14,0]],"233.2":[[0,14,21],[0,14,21],[21,14,0]],"311.0":[[21,14,0],[21,14,0],[21,14,0]],"312.0":[[0,14,21],[0,14,21],[21,14,0]],"313.0":[[0,14,21],[0,14,21],[21,14,0]],"313.2":[[0,14,21],[0,14,21],[21,14,0]],"321.0":[[0,21,14],[0,21,14],[14,21,0]],"322.0":[[14,21,0],[14,21,0],[14,21,0]],"323.0":[[0,21,14],[0,21,14],[14,21,0]],"323.2":[[0,21,14],[0,21,14],[14,21,0]],"331.0":[[21,14,0],[0,21,14],[14,21,0]],"331.1":[[21,14,0],[21,14,0],[14,21,0]],"332.0":[[0,14,21],[14,21,0],[14,21,0]],"332.1":[[0,14,21],[0,14,21],[14,21,0]],"333.0":[[0,14,21],[0,21,14],[14,21,0]],"333.1":[[0,14,21],[0,14,21],[14,21,0]],"333.2":[[0,14,21],[0,14,21],[14,21,0]]}},"history":[{"kill":"before","phone":"0","original_reply":"missing","recovered":"expired","recovered_target":"2","bo_now":"3","bo_revision":"1","dee_now":"2","saved_revision_still_current":"0"},{"kill":"before","phone":"1","original_reply":"missing","recovered":"expired","recovered_target":"2","bo_now":"1","bo_revision":"2","dee_now":"2","saved_revision_still_current":"0"},{"kill":"after","phone":"0","original_reply":"missing","recovered":"accepted","recovered_target":"2","bo_now":"2","bo_revision":"2","dee_now":"0","saved_revision_still_current":"1"},{"kill":"after","phone":"1","original_reply":"missing","recovered":"accepted","recovered_target":"2","bo_now":"1","bo_revision":"3","dee_now":"2","saved_revision_still_current":"0"}],"proof":[["A",3],["B",4],["C",3],["D",4],["E",4],["F",3],["G",4],["H",3]],"cost":{"open-hold":[60,60,0,"",""],"open-base":[60,60,0,"",""],"open-writer":[60,60,0,"",""],"open-lookup":[60,60,0,"",""],"open-early":[60,60,0,"",""],"open-staff":[60,60,0,"",""],"open-two":[60,60,0,"",""],"open-four":[60,60,0,"",""],"burst-hold":[37,37,0,"",""],"burst-base":[37,37,0,"",""],"burst-writer":[37,37,0,"",""],"burst-lookup":[37,37,0,"",""],"burst-early":[60,60,0,"38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60",""],"burst-staff":[37,37,0,"",""],"burst-two":[60,60,0,"38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60",""],"burst-four":[60,60,0,"38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60",""],"calls-hold":[9,9,1800,"",""],"calls-base":[9,9,1800,"",""],"calls-writer":[9,9,1800,"",""],"calls-lookup":[9,9,1800,"",""],"calls-early":[60,60,1800,"10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60",""],"calls-staff":[18,18,1800,"10 11 12 13 14 15 16 17 18",""],"calls-two":[9,9,1800,"",""],"calls-four":[9,9,1800,"",""],"mixed-hold":[39,39,900,"",""],"mixed-base":[39,39,900,"",""],"mixed-writer":[39,39,900,"",""],"mixed-lookup":[39,39,900,"",""],"mixed-early":[60,60,900,"19 21 23 25 27 29 31 33 35 37 39 41 43 45 47 49 51 53 55 57 59",""],"mixed-staff":[48,48,900,"19 21 23 25 27 29 31 33 35",""],"mixed-two":[39,39,900,"",""],"mixed-four":[39,39,900,"",""],"lost-hold":[60,45,0,"","1 5 9 13 17 21 25 29 33 37 41 45 49 53"],"lost-base":[60,59,0,"",""],"lost-writer":[60,59,0,"",""],"lost-lookup":[60,60,0,"57",""],"lost-early":[60,59,0,"",""],"lost-staff":[60,59,0,"",""],"lost-two":[60,60,0,"57",""],"lost-four":[60,60,0,"57",""],"late_lost-hold":[37,27,0,"",""],"late_lost-base":[37,27,0,"",""],"late_lost-writer":[37,27,0,"",""],"late_lost-lookup":[37,37,0,"1 5 9 13 17 21 25 29 33 37",""],"late_lost-early":[60,59,0,"1 5 9 13 17 21 25 29 33 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 58 59 60",""],"late_lost-staff":[37,27,0,"",""],"late_lost-two":[60,59,0,"1 5 9 13 17 21 25 29 33 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 58 59 60",""],"late_lost-four":[60,60,0,"1 5 9 13 17 21 25 29 33 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60",""],"last-hold":[13,9,0,"",""],"last-base":[13,9,0,"",""],"last-writer":[13,9,0,"",""],"last-lookup":[13,13,0,"1 5 9 13",""],"last-early":[60,59,0,"1 5 9 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 58 59 60",""],"last-staff":[13,9,0,"",""],"last-two":[26,19,0,"14 15 16 18 19 20 22 23 24 26",""],"last-four":[51,38,0,"14 15 16 18 19 20 22 23 24 26 27 28 30 31 32 34 35 36 38 39 40 42 43 44 46 47 48 50 51",""],"outage-hold":[37,37,0,"",""],"outage-base":[37,37,0,"",""],"outage-writer":[37,37,0,"",""],"outage-lookup":[37,37,0,"",""],"outage-early":[60,60,0,"38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60",""],"outage-staff":[37,37,0,"",""],"outage-two":[60,60,0,"38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60",""],"outage-four":[60,60,0,"38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60",""]},"ledger":{"1replay":[[1,2,3,4,5,6,7,8,9,10,11,12,13],[2,3,4,6,7,8,10,11,12]],"1shared":[[1,2,3,4,5,6,7,8,9,10,11,12,13],[1,2,3,4,5,6,7,8,9,10,11,12,13]],"1dedicated":[[1,2,3,4,5,6,7,8,9,10,11,12,13],[1,2,3,4,5,6,7,8,9,10,11,12,13]],"2replay":[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],[2,3,4,6,7,8,10,11,12,14,15,16,18,19,20,22,23,24,26]],"2shared":[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26]],"2dedicated":[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26]],"4replay":[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51],[2,3,4,6,7,8,10,11,12,14,15,16,18,19,20,22,23,24,26,27,28,30,31,32,34,35,36,38,39,40,42,43,44,46,47,48,50,51]],"4shared":[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,39,40,42]],"4dedicated":[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51],[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51]]},"batch":{"p0-0-bits-0-0":[51,51,""],"p0-0-bits-1-0":[50,50,""],"p0-0-bits-5-0":[50,50,""],"p0-0-bits-20-0":[50,50,""],"p0-0-bits-100-0":[46,46,""],"p0-0-read-0-0":[51,51,""],"p0-0-reserve-0-0":[50,50,""],"p0-0-snapshot-0-0":[51,51,""],"p0-0-read-0-1":[51,38,"1 5 9 13 17 21 25 29 33 37 41 45 49"],"p0-0-reserve-0-1":[50,37,"1 5 9 13 17 21 25 29 33 37 41 45 49"],"p0-0-snapshot-0-1":[51,38,"1 5 9 13 17 21 25 29 33 37 41 45 49"],"front-0-bits-0-0":[51,51,""],"front-0-bits-1-0":[50,50,""],"front-0-bits-5-0":[50,50,""],"front-0-bits-20-0":[50,50,""],"front-0-bits-100-0":[46,46,""],"front-0-read-0-0":[51,51,""],"front-0-reserve-0-0":[50,50,""],"front-0-snapshot-0-0":[51,51,""],"front-0-read-0-1":[51,38,"1 2 3 4 5 6 7 8 9 10 11 12 13"],"front-0-reserve-0-1":[50,37,"1 2 3 4 5 6 7 8 9 10 11 12 13"],"front-0-snapshot-0-1":[51,38,"1 2 3 4 5 6 7 8 9 10 11 12 13"],"back-0-bits-0-0":[51,38,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"back-0-bits-1-0":[50,38,"39 40 41 42 43 44 45 46 47 48 49 50"],"back-0-bits-5-0":[50,38,"39 40 41 42 43 44 45 46 47 48 49 50"],"back-0-bits-20-0":[50,38,"39 40 41 42 43 44 45 46 47 48 49 50"],"back-0-bits-100-0":[46,38,"39 40 41 42 43 44 45 46"],"back-0-read-0-0":[51,50,"51"],"back-0-reserve-0-0":[50,50,""],"back-0-snapshot-0-0":[51,50,"51"],"back-0-read-0-1":[51,38,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"back-0-reserve-0-1":[50,38,"39 40 41 42 43 44 45 46 47 48 49 50"],"back-0-snapshot-0-1":[51,38,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"clock-0-bits-0-0":[51,38,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"clock-0-bits-1-0":[50,37,"38 39 40 41 42 43 44 45 46 47 48 49 50"],"clock-0-bits-5-0":[50,37,"38 39 40 41 42 43 44 45 46 47 48 49 50"],"clock-0-bits-20-0":[50,37,"38 39 40 41 42 43 44 45 46 47 48 49 50"],"clock-0-bits-100-0":[46,34,"35 36 37 38 39 40 41 42 43 44 45 46"],"clock-0-read-0-0":[51,50,"51"],"clock-0-reserve-0-0":[50,50,""],"clock-0-snapshot-0-0":[51,50,"51"],"clock-0-read-0-1":[51,38,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"clock-0-reserve-0-1":[50,38,"39 40 41 42 43 44 45 46 47 48 49 50"],"clock-0-snapshot-0-1":[51,38,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"p0-1-bits-0-0":[52,52,""],"p0-1-bits-1-0":[51,51,""],"p0-1-bits-5-0":[51,51,""],"p0-1-bits-20-0":[50,50,""],"p0-1-bits-100-0":[47,47,""],"p0-1-read-0-0":[52,52,""],"p0-1-reserve-0-0":[51,51,""],"p0-1-snapshot-0-0":[52,52,""],"p0-1-read-0-1":[52,39,"1 5 9 13 17 21 25 29 33 37 41 45 49"],"p0-1-reserve-0-1":[51,38,"1 5 9 13 17 21 25 29 33 37 41 45 49"],"p0-1-snapshot-0-1":[52,39,"1 5 9 13 17 21 25 29 33 37 41 45 49"],"front-1-bits-0-0":[52,52,""],"front-1-bits-1-0":[51,51,""],"front-1-bits-5-0":[51,51,""],"front-1-bits-20-0":[50,50,""],"front-1-bits-100-0":[47,47,""],"front-1-read-0-0":[52,52,""],"front-1-reserve-0-0":[51,51,""],"front-1-snapshot-0-0":[52,52,""],"front-1-read-0-1":[52,39,"1 2 3 4 5 6 7 8 9 10 11 12 13"],"front-1-reserve-0-1":[51,38,"1 2 3 4 5 6 7 8 9 10 11 12 13"],"front-1-snapshot-0-1":[52,39,"1 2 3 4 5 6 7 8 9 10 11 12 13"],"back-1-bits-0-0":[52,52,""],"back-1-bits-1-0":[51,38,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"back-1-bits-5-0":[51,38,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"back-1-bits-20-0":[50,38,"39 40 41 42 43 44 45 46 47 48 49 50"],"back-1-bits-100-0":[47,38,"39 40 41 42 43 44 45 46 47"],"back-1-read-0-0":[52,52,""],"back-1-reserve-0-0":[51,51,""],"back-1-snapshot-0-0":[52,52,""],"back-1-read-0-1":[52,39,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"back-1-reserve-0-1":[51,38,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"back-1-snapshot-0-1":[52,39,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"clock-1-bits-0-0":[52,39,"40 41 42 43 44 45 46 47 48 49 50 51 52"],"clock-1-bits-1-0":[51,38,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"clock-1-bits-5-0":[51,38,"39 40 41 42 43 44 45 46 47 48 49 50 51"],"clock-1-bits-20-0":[50,38,"39 40 41 42 43 44 45 46 47 48 49 50"],"clock-1-bits-100-0":[47,35,"36 37 38 39 40 41 42 43 44 45 46 47"],"clock-1-read-0-0":[52,51,"52"],"clock-1-reserve-0-0":[51,51,""],"clock-1-snapshot-0-0":[52,51,"52"],"clock-1-read-0-1":[52,39,"40 41 42 43 44 45 46 47 48 49 50 51 52"],"clock-1-reserve-0-1":[51,39,"40 41 42 43 44 45 46 47 48 49 50 51"],"clock-1-snapshot-0-1":[52,39,"40 41 42 43 44 45 46 47 48 49 50 51 52"]},"sweep":{"A-4-0":[[2,3,1,4],1,3,4],"A-4-1":[[1,2,4,0],2,2,3],"A-7-0":[[2,3,1,7],1,6,4],"A-7-1":[[1,2,7,0],2,2,3],"A-28-0":[[2,3,1,28],1,27,4],"A-28-1":[[1,2,28,0],2,2,3],"A-90-0":[[2,3,1,90],1,89,4],"A-90-1":[[1,2,90,0],2,2,3],"A-365-0":[[2,3,1,365],1,364,4],"A-365-1":[[1,2,365,0],2,2,3],"B-4-0":[[2,3,1,4],1,3,4],"B-4-1":[[2,3,1,4],1,3,4],"B-7-0":[[2,3,1,7],1,6,4],"B-7-1":[[2,3,1,7],1,6,4],"B-28-0":[[2,3,1,28],1,27,4],"B-28-1":[[2,3,1,28],1,27,4],"B-90-0":[[2,3,1,90],1,89,4],"B-90-1":[[2,3,1,90],1,89,4],"B-365-0":[[2,3,1,365],1,364,4],"B-365-1":[[2,3,1,365],1,364,4],"C-4-0":[[2,3,1,4],1,3,4],"C-4-1":[[1,2,4,0],2,2,3],"C-7-0":[[2,3,1,7],1,6,4],"C-7-1":[[1,2,7,0],2,2,3],"C-28-0":[[2,3,1,28],1,27,4],"C-28-1":[[1,2,28,0],2,2,3],"C-90-0":[[2,3,1,90],1,89,4],"C-90-1":[[1,2,90,0],2,2,3],"C-365-0":[[2,3,1,365],1,364,4],"C-365-1":[[1,2,365,0],2,2,3],"D-4-0":[[2,3,1,4],1,3,4],"D-4-1":[[2,3,1,4],1,3,4],"D-7-0":[[2,3,1,7],1,6,4],"D-7-1":[[2,3,1,7],1,6,4],"D-28-0":[[2,3,1,28],1,27,4],"D-28-1":[[2,3,1,28],1,27,4],"D-90-0":[[2,3,1,90],1,89,4],"D-90-1":[[2,3,1,90],1,89,4],"D-365-0":[[2,3,1,365],1,364,4],"D-365-1":[[2,3,1,365],1,364,4],"E-4-0":[[2,3,1,4],1,3,4],"E-4-1":[[2,3,1,4],1,3,4],"E-7-0":[[2,3,1,7],1,6,4],"E-7-1":[[2,3,1,7],1,6,4],"E-28-0":[[2,3,1,28],1,27,4],"E-28-1":[[2,3,1,28],1,27,4],"E-90-0":[[2,3,1,90],1,89,4],"E-90-1":[[2,3,1,90],1,89,4],"E-365-0":[[2,3,1,365],1,364,4],"E-365-1":[[2,3,1,365],1,364,4],"F-4-0":[[2,3,1,4],1,3,4],"F-4-1":[[1,2,4,0],2,2,3],"F-7-0":[[2,3,1,7],1,6,4],"F-7-1":[[1,2,7,0],2,2,3],"F-28-0":[[2,3,1,28],1,27,4],"F-28-1":[[1,2,28,0],2,2,3],"F-90-0":[[2,3,1,90],1,89,4],"F-90-1":[[1,2,90,0],2,2,3],"F-365-0":[[2,3,1,365],1,364,4],"F-365-1":[[1,2,365,0],2,2,3],"G-4-0":[[2,3,1,4],1,3,4],"G-4-1":[[2,3,1,4],1,3,4],"G-7-0":[[2,3,1,7],1,6,4],"G-7-1":[[2,3,1,7],1,6,4],"G-28-0":[[2,3,1,28],1,27,4],"G-28-1":[[2,3,1,28],1,27,4],"G-90-0":[[2,3,1,90],1,89,4],"G-90-1":[[2,3,1,90],1,89,4],"G-365-0":[[2,3,1,365],1,364,4],"G-365-1":[[2,3,1,365],1,364,4],"H-4-0":[[2,3,1,4],1,3,4],"H-4-1":[[1,2,4,0],2,2,3],"H-7-0":[[2,3,1,7],1,6,4],"H-7-1":[[1,2,7,0],2,2,3],"H-28-0":[[2,3,1,28],1,27,4],"H-28-1":[[1,2,28,0],2,2,3],"H-90-0":[[2,3,1,90],1,89,4],"H-90-1":[[1,2,90,0],2,2,3],"H-365-0":[[2,3,1,365],1,364,4],"H-365-1":[[1,2,365,0],2,2,3]}};
+const names=['Ari','Bo','Cal','Dee'], $=x=>document.querySelector(x)
+let page=0,kind='before',ride=3,scan=1
+const topbar=$('nav'),bar=$('.controls'),panel=$('#canvas'),aside=$('aside')
+function group(parent){let g=document.createElement('div');g.className='group';parent.append(g);return g}
+function buttons(parent,opts,picked,handler){
+ for(const [id,txt] of Object.entries(opts)){
+  let b=document.createElement('button');b.textContent=txt;b.dataset.id=id;b.setAttribute('aria-pressed',String(String(picked)===id))
+  b.onclick=()=>{handler(id);for(let node of parent.children)node.setAttribute('aria-pressed',node===b)}
+  parent.append(b)
+ }
+}
+function header(h,sub){$('h1').textContent=h;$('#sub').textContent=sub}
+function explain(label,title,body,note){aside.innerHTML='<small>'+label+'</small><h2>'+title+'</h2><p>'+body+'</p><div class="note">'+note+'</div>'}
+function labels(){return '<div class="grid dates">'+[1,2,3,4].map(i=>'<span>Tue '+i+'</span>').join('')+'</div>'}
+function track(id){
+ return '<div class="track" id="'+id+'"><div class="grid">'+[1,2,3,4].map(x=>'<div class="slot">open</div>').join('')+'</div>'
+}
+function draw(id,slots,show){
+ for(let i=0;i<4;i++){
+  const el=$('#'+id);let t=slots[i],p=el.querySelector('[data-id="'+i+'"]')
+  if(!t){if(p)p.remove();continue}
+  if(!p){p=document.createElement('div');p.className='name';p.dataset.id=i;el.append(p)}
+  const gain=(i+2-t)*7
+  p.style.left='calc('+ (t-1)+' * (var(--w) + var(--gap)))'
+  p.innerHTML=names[i]+(show?'<small>'+(i===3?'new':gain?gain+'d earlier':'kept')+'</small>':'')
+ }
+}
+function calendar(){
+ header('Who got the opening?', 'Four weekly slots. One cancellation. Dee needs an appointment and can get a ride on just one of these Tuesdays.')
+ buttons(group(bar),{before:'Start',big:'One big move',moves:'Most moves',book:'Most booked'},kind,k=>{kind=k;schedule()})
+ let g=group(bar);g.innerHTML='<label for="ride">Dee’s ride</label><select id="ride"><option value=3>Third Tuesday</option><option value=4>Fourth Tuesday</option></select>'
+ $('#ride').value=ride;$('#ride').onchange=e=>{ride=+e.target.value;schedule()}
+ panel.innerHTML='<div class="row"><small>Synthetic calendar</small><small class="scale">One visit per slot</small></div>'+labels()+'<div class="label">After the cancellation</div>'+track('base')+'<div class="label">Proposed calendar</div>'+track('plan')+'<div class="travel"></div><dl class="metrics"></dl>'
+ draw('base',[2,3,4,0],false);schedule()
+}
+function schedule(){
+ const r=data.calendar[ride-1][kind]
+ draw('plan',r.slots,true)
+ $('.travel').className='travel'+(r.slots[3]?' ok':'')
+ $('.travel').textContent=r.slots[3]?'Dee is booked for Tuesday '+ride+'. All three original patients still have dates.':'Dee is waiting. The only day a ride is available is Tuesday '+ride+'.'
+ $('.metrics').innerHTML=[['Moved earlier',r.advanced],['Total days earlier',r.days],['Booked',r.booked+' <span>/ 4</span>']].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')
+ let m=$('.mini')
+ if(!m){m=document.createElement('div');m.className='mini';panel.append(m)}
+ m.innerHTML=ride===3&&['moves','book'].includes(kind)?data.proof.map(([s,n])=>'<div class="'+(n===4?'ink':'wax')+'" title="'+('ACFH'.includes(s)?'Dashboard':'Open')+'">'+s+'<br>'+n+'/4</div>').join(''):''
+ const message={
+ before:['One opening','The first Tuesday is free.','Ari could come a week earlier. So could Bo. Cal could make the first or third Tuesday. Everyone can keep their original time.','No one has accepted a change yet. Compare plans before making offers.'],
+ big:['One big move','Cal saves three weeks.',ride===3?'The fourth Tuesday opens up. Dee can only come on the third. There are still three bookings.':'Dee can use Cal’s old slot. A single move gets everyone booked.','Among plans with the most days saved, prefer fewer moves. Then book Dee when possible.'],
+ moves:['Most moves','Three people save a week.',ride===3?'The same 21 days, spread across three people. The opening moved all the way to Tuesday 4. Dee still can’t use it.':'The opening on Tuesday 4 now works for Dee. Both objectives can agree.','Maximize people moved earlier, then days saved, then bookings. Days only count people who already had dates.'],
+ book:['Most booked',ride===3?'Leave Cal on Tuesday 4.':'Now move Cal too.',ride===3?'Ari and Bo both come a week sooner. Dee can take Tuesday 3. The calendar fills even as both measures of earlier access fall.':'Change one fact about transport and all three people can move up. Nobody has to give up an earlier visit.','Maximize bookings, then people moved earlier, then days saved. All changes require agreement. A booking is no guarantee of attendance.']
+ }[kind];if(m.innerHTML)message[3]+=' A, C, F and H had the target. The rest chose. Cells count bookings.';explain(...message)
+}
+function qr(){
+ header('The screenshot still scans.', 'Return to the four-booking plan. Bo moves to Tuesday 2. Dee gets Tuesday 3. Bo still has the original appointment letter.')
+ buttons(group(bar),{0:'Before the move',1:'Old screenshot',2:'Updated code'},scan,x=>{scan=+x;showQR()})
+ panel.innerHTML='<small>Generated image &nbsp; / &nbsp; real decoder output</small><div class="qr"><canvas aria-label="Test QR code"></canvas><div class="token"></div></div><div class="label">Booking ledger</div>'+labels()+track('plan')
+ showQR()
+}
+function showQR(){
+ const r=data.scan,g=scan===2?r.new:r.old,n=Math.sqrt(g.length),el=$('canvas'),ctx=el.getContext('2d')
+ el.width=el.height=(n+8)*6;ctx.fillStyle='white';ctx.fillRect(0,0,el.width,el.height);ctx.fillStyle='black'
+ for(let i=0;i<g.length;i++)if(g[i]==='1')ctx.fillRect((4+i%n)*6,(4+Math.floor(i/n))*6,6,6)
+ $('.token').innerHTML='<small>ZXing-C++</small><span class="success">Exact read</span><code>'+(scan===2?r.new_decode:r.old_decode)+'</code><small>Current booking lookup</small><span class="'+(scan===1?'stop':'success')+'">'+['Bo · Tuesday 3','Superseded','Bo · Tuesday 2'][scan]+'</span>'
+ draw('plan',data.calendar[2][scan===0?'before':'book'].slots,false)
+ explain('Three Rust ports · one matrix', ['This code is current.','Same bytes. Old booking.','Bo has a new ticket.'][scan],['A fictional code points to one revision of Bo’s booking. The three ports matched the Python reference.','The original pixels are unchanged. A lookup rejects the old reference. Looking up Tuesday 3 alone would now find Dee.','The updated code resolves to Bo’s new date. Tuesday 3 belongs to a different person.'][scan],'The synthetic code carries a dummy reference. Identity checks are outside this experiment. The browser replays results from the lab.')
+}
+function choose(label,list,selected,change) {
+ let g=group(bar),s=document.createElement('select'),l=document.createElement('label')
+ s.id='pick'+bar.children.length;l.htmlFor=s.id;l.textContent=label
+ for(let [v,t] of Object.entries(list))s.add(new Option(t,v))
+ s.value=selected;s.onchange=()=>change(s.value);g.append(l,s)
+}
+function metrics(values){
+ return '<dl class="metrics">'+values.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'
+}
+function winners(){
+ let prog='A',sample='113.2',order='0',policy='0'
+ header('Sort by date.', 'Three people, two Tuesdays. Only the order of one person’s dates will change. Can you tell who gets a booking?')
+ buttons(group(bar),{0:'Original list',1:'Reverse dates'},order,i=>{order=i;render()})
+ choose('Program',Object.fromEntries(Object.keys(data.ties).map(t=>[t,t+' · '+('ACFH'.includes(t)?'dashboard':'open')])),prog,x=>{prog=x;render()})
+ choose('Case',Object.fromEntries(Object.keys(data.ties.A).map(k=>[k,k])),sample,x=>{sample=x;render()})
+ buttons(group(bar),{0:'As written',1:'Explicit rank'},policy,i=>{policy=i;render()})
+ function render(){
+  const t=data.ties[prog],z=t[sample],f=policy==='1',a=z[f?2:+order],p=['Sam','Jo','Lee'],idx=+sample[4]
+  const flips=z=>z[0].some((v,i)=>Boolean(v)!==Boolean(z[1][i]))
+  panel.innerHTML='<div class="pick"><small>Applicant</small><small>Tue options</small><small>Assignment</small></div>'+p.map((n,i)=>{
+   let dates=[[],[2],[3],[2,3]][+sample[i]]
+   if(+order&&i===idx)dates.reverse()
+   return '<div class="pick"><b>'+n+'</b><code class="'+(i===idx?'wax':'muted')+'">'+dates.join(' → ')+'</code><span class="'+(a[i]?'ink':'muted')+'">'+(a[i]?'Tue '+a[i]/7:'Waiting')+'</span></div>'
+  }).join('')+'<div class="travel '+(f||!flips(z)?'ok':'')+'">'+(f?'Sam, Jo, Lee in fixed priority order after the specified goals.':(flips(z)?'Someone else gets a booking when '+p[idx]+'’s dates are reversed.':'Same recipients with either ordering of these dates.'))+'</div>'
+   +metrics([['Booked',a.filter(Boolean).length],['Legal plan','Yes'],['Optimal','Yes']])
+  explain('Lab · '+prog+' / '+sample,(f?'Tie settled by rule.':p[a.indexOf(0)]+' waits.'),f?'Separate implementation. Keep the program’s declared priorities. Then favor inclusion by fixed wait rank, then earlier dates by rank. For these toy records Sam has waited longest.':'Both orders meet the same priorities. Program '+prog+' changed who got booked in '+Object.values(t).filter(flips).length+' of its 27 comparisons. Across all eight programs, 39 of 216.','The highlighted options carry no preference. All 27 possible one-list reversals are here. A tie was allowed. Stable ordering alone cannot establish fairness.')
+ }
+ render()
+}
+function ledger(){
+ let phase='after',call='1'
+ header('What did we promise?', 'Alternative timeline. Bo starts on Tuesday 3. We try to move Bo to 2 and kill the writer before it replies. Tuesday 1 is also free.')
+ buttons(group(bar),{before:'Kill before commit',after:'Kill after commit'},phase,x=>{phase=x;render()})
+ buttons(group(bar),{0:'No call',1:'Bo calls for Tuesday 1'},call,x=>{call=x;render()})
+ function render(){
+  const r=data.history.find(z=>z.kill===phase&&z.phone===call)
+  panel.innerHTML='<small>Single SQLite database &nbsp; / &nbsp; Controlled clock</small><table>'+[
+   ['98 · Original reply','Missing'],['99 · Bo calls',+call?'Move to 1':'No call'],['100 · Dee requests 2',+r.dee_now?'Confirmed':'Unavailable'],['105 · Retry the original',r.recovered+' · Tue 2']
+  ].map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('')+'</table>'+labels()+track('plan')+'<div class="travel '+(+r.saved_revision_still_current?'ok':'')+'">Current booking for Bo · Tuesday '+r.bo_now+' · revision '+r.bo_revision+'</div>'
+  draw('plan',[0,+r.bo_now,0,+r.dee_now],false)
+  explain('A history, a current record',r.recovered==='expired'?'The first move never committed.':+call?'A true receipt for a past booking.':'A receipt still in effect.',r.recovered==='expired'?'The original offer is closed. Replaying it cannot replace a newer decision.':+call?'A reminder built from that receipt would send Bo on Dee’s day. Retrieve the current booking before acting on it.':'The original write survives. A retry retrieves the stored answer without moving anyone again.','The process was killed in a local test. No real messages were sent. A later update can make even a fresh lookup stale.')
+ }
+ render()
+}
+function blocks(n,b,v){
+ let html='<div class="wall">'
+ for(let i=1;i<=n;i++){
+  let z=v.includes(i)?'ok':b.includes(i)?'wait':''
+  html+='<div class="dot '+z+'" aria-label="'+i+' '+(z==='ok'?'visible':z==='wait'?'pending':'no booking')+'">'+i+'</div>'
+ }
+ return html+'</div><div class="row"><small>Teal · confirmed</small><small>Amber · pending</small><small>Gray · no booking</small></div>'+metrics([['Booked',b.length],['Desk confirmed',v.length],['Pending',b.length-v.length]])
+}
+function hours(){
+ let change='base',shift='burst'
+ header('Five minutes to close.', '60 independent calendars. Four seconds to prepare. One second to commit. Each phone answer takes an extra 30 seconds.')
+ choose('Answers',{burst:'Online at 2m30',calls:'Phone at opening',mixed:'Half phone',late_lost:'Online with lost replies',outage:'Writer offline for 4 min'},shift,x=>{shift=x;render()})
+ buttons(group(bar),{base:'Start',two:'2 workers',four:'4 workers',staff:'2 staff',early:'Ask earlier'},change,x=>{change=x;render()})
+ function render(){
+  const at=k=>data.cost[shift+'-'+k],r=at(change),d=r[1]-at('base')[1]
+  panel.innerHTML='<small>Discrete events · deadline at 300s</small><table><tr><th>Change</th><th>Booked</th><th>Desk knows</th></tr>'+Object.entries({base:'1 of each',two:'2 workers',four:'4 workers',staff:'2 staff',early:'Ask earlier'}).map(([k,n])=>'<tr'+(change===k?' style="background:#dcefe9"':'')+'><td>'+n+'</td><td>'+at(k)[0]+'</td><td>'+at(k)[1]+'</td></tr>').join('')+'</table>'+metrics([['Booked',r[0]],['Desk confirmed',r[1]],['Staff min',r[2]/60]])
+  explain('Simulation · change one thing',(d>0?'+':'')+d+' confirmations.',change==='early'?'Answers taken in advance remain valid in this example. Their full labor is included. Rechecking stale answers costs more time.':shift==='calls'?'The tenth call ends at closing. The software still needs five seconds. More workers cannot make the phone ring sooner.':'A worker is free during the database write. Lost replies prompt one replay through the regular queue.','Staff minutes include work before opening and the entire queue after closing. Bookings count only by the deadline. No attendance assumptions.')
+ }
+ render()
+}
+function purchase(){
+ let n='4',policy='replay'
+ header('The last 55 seconds.', '60 replies, one desk. The first acknowledgement and every fourth after it go missing. Each number is one calendar.')
+ buttons(group(bar),{replay:'Retry',shared:'Read on writer',dedicated:'Separate reader'},policy,x=>{policy=x;render()})
+ buttons(group(bar),{1:'1 worker',2:'2 workers',4:'4 workers'},n,x=>{n=x;render()})
+ function render(){
+  let [b,v]=data.ledger[n+policy]
+  panel.innerHTML='<small>Closing ledger &nbsp; / &nbsp; first come, first served</small>'+blocks(60,b,v)
+  explain('Simulation · known settled writes',{replay:'The queue is full.',shared:'Reads compete for time.',dedicated:'A separate path.'}[policy],{replay:'The same request goes to the back of the preparation queue. It returns the existing receipt after the deadline.',shared:'A lookup skips preparation and uses one second of writer time. Fewer writes fit if the writer is busy.',dedicated:'One second per authoritative lookup, off the writer. Assume the extra service stays healthy. Price it against the best feasible alternative.'}[policy],'At four workers the ceiling is 51 bookings. The first four seconds go to preparation. Each new booking then needs at least one second.')
+ }
+ render()
+}
+function envelopes(){
+ let m='bits',p='front',extra='0',early='0',lost='0'
+ header('Eight bytes.', 'An authorized desk sees an entire fixed batch. Carry one bit per request in every reply. A set bit proves a past commit. An unset bit means unknown.')
+ choose('Loss',{front:'1 to 13',back:'39 to 51',clock:'Final 13 s',p0:'Every fourth from 1'},p,x=>{p=x;render()})
+ choose('Window',{0:'55 s',1:'56 s'},early,x=>{early=x;render()})
+ choose('Method',{bits:'Bits in reply',read:'Status reader',reserve:'Last write second',snapshot:'One separate read'},m,x=>{m=x;render()})
+ choose('Extra per write',Object.fromEntries([0,1,5,20,100].map(i=>[i,i+' ms for bits'])),extra,x=>{extra=x;render()})
+ choose('Reads',{0:'Healthy',1:'Also lost'},lost,x=>{lost=x;render()})
+ function render(){
+  const get=k=>data.batch[[p,early,k,k==='bits'?extra:'0',k==='bits'?'0':lost].join('-')],a=get(m),b=Array.from({length:a[0]},(_,i)=>i+1),pending=a[2].split(' ').map(Number),v=b.filter(i=>!pending.includes(i))
+  const pair=get('bits'),reader=get('read')
+  panel.innerHTML='<small>4 workers &nbsp; / &nbsp; simulation &nbsp; / &nbsp; '+({read:'Independent reads, one second each',bits:'Cumulative acknowledgements',reserve:'One final lookup on the writer',snapshot:'One independent final lookup'})[m]+'</small>'+blocks(60,b,v)
+  explain('Status reader minus bits','What would you pay?', 'Price each booking before proof. Add only the extra value of learning about it by closing. Enter your values below.','Per burst before other costs. Negative means the reader trails. Comparison stays fixed as you inspect other methods. Instant loss detection. In the outage control, all status reads fail.')
+  const box=document.createElement('div')
+  box.innerHTML='<div class="pair"><label>Booking<input id="res" type="number" step="any" min="0" placeholder="Value"></label><label>Timely proof<input id="ack" type="number" step="any" min="0" placeholder="Value"></label></div><output id="value"></output>'
+  aside.insertBefore(box,$('aside .note'))
+  const update=()=>{
+   let a=reader[0]-pair[0],b=reader[1]-pair[1],x=$('#res'),y=$('#ack')
+   $('#value').textContent=!x.value||!y.value||!x.checkValidity()||!y.checkValidity()?a+' × B '+(b<0?'−':'+')+' '+Math.abs(b)+' × T':(x.value*a+y.value*b).toLocaleString('en-US',{maximumFractionDigits:2})
+  }
+  for(let el of box.querySelectorAll('input')){el.value=amount[el.id]||'';el.oninput=()=>{amount[el.id]=el.value;update()}}
+  update()
+ }
+ render()
+}
+function optionTest(){
+ let t='A',day='365',option='0'
+ header('One more option.', 'Day 1 opens. One person can also take day 2. Watch the trade as the last appointment moves farther out.')
+ buttons(group(bar),{0:'Keep day 3 only',1:'Allow day 2 as well'},option,x=>{option=x;render()})
+ choose('Program',Object.fromEntries(Object.keys(data.ties).map(k=>[k,k+' · '+('ACFH'.includes(k)?'dashboard':'open')])),t,x=>{t=x;render()})
+ choose('Last day',Object.fromEntries([4,7,28,90,365].map(i=>[i,'Day '+i])),day,x=>{day=x;render()})
+ function render(){
+  const row=data.sweep[t+'-'+day+'-'+option],z=row[0],d=+day,a=option==='1',f=z[3]>0
+  panel.innerHTML='<small>Review L &nbsp; / &nbsp; new consent for the second row</small><table><tr><th>Holds</th><th>Can take</th><th>Proposed</th></tr>'+
+  [2,3,d,0].map((v,i)=>'<tr'+(i===1&&a?' style="background:#ffead1"':'')+'><td>'+(v?'Day '+v:'Waiting')+'</td><td>'+['1 or 2',a?'2 or 3':'3','1 or '+d,d][i]+'</td><td>'+(z[i]?'Day '+z[i]:'Waiting')+'</td></tr>').join('')+'</table><div class="travel '+(f?'ok':'')+'">'+(f?'The opening reaches the person waiting for day '+d+'.':'The person waiting for day '+d+' still has no booking.')+'</div>'+metrics([['Moved earlier',row[1]],['Days saved',row[2]],['Booked',row[3]+' / 4']])
+  explain('Program '+t+' · unique optimum',f?'Everybody has a date.':'One more move wins.',f?'The person at the end moves to day 1. Someone else gets their old date. Try a dashboard program with the additional option.':'One more person moves earlier. In exchange we give up '+(d-3)+(d===4?' day':' days')+' of aggregate savings and a first appointment.','The reviewer supplied day 365 for A. The extension ran every day from 4 to 365 on all eight programs. Here are five recorded dates. The day numbers in this fixture are independent of the Tuesday calendar.')
+ }
+ render()
+}
+const amount={}
+function show(){bar.replaceChildren();[winners,calendar,qr,ledger,hours,purchase,envelopes,optionTest][page]()}
+buttons(topbar,{0:'1  Sort',1:'2  Calendar',2:'3  QR',3:'4  Retry',4:'5  Shift',5:'6  Reads',6:'7  Price',7:'8  Option'},page,x=>{page=+x;show()})
+document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^[12345678]$/.test(e.key)&&!['SELECT','INPUT'].includes(e.target.tagName))topbar.children[Number(e.key)-1].click()})
+show()
+</script></body></html>

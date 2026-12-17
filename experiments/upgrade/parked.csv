@@ -1,0 +1,19 @@
+case,before,after,tries_each,reason
+atrx-vep-crispr,0,4,5,No prior pass. Review what changed and the cost of checking.
+bun-sourcemap-leak,0,0,5,No prior pass. Review what changed and the cost of checking.
+cargo-flight-dispatch,0,0,5,No prior pass. Review what changed and the cost of checking.
+data-anonymization,0,0,5,No prior pass. Review what changed and the cost of checking.
+foodstuff-beta-activity,0,0,5,No prior pass. Review what changed and the cost of checking.
+formal-crypto,0,5,5,No prior pass. Review what changed and the cost of checking.
+freecad-impeller,0,0,5,No prior pass. Review what changed and the cost of checking.
+freight-dispatch-shift,0,0,5,No prior pass. Review what changed and the cost of checking.
+glycan-ms2-elucidation,0,0,5,No prior pass. Review what changed and the cost of checking.
+gsea-proteomics,0,0,5,No prior pass. Review what changed and the cost of checking.
+medical-claims-processing,0,0,5,No prior pass. Review what changed and the cost of checking.
+ontology-kg-querying,0,0,5,No prior pass. Review what changed and the cost of checking.
+production-planning,0,4,5,No prior pass. Review what changed and the cost of checking.
+protein-autointerp-disulfide,0,0,5,No prior pass. Review what changed and the cost of checking.
+roy-polymorph-cn,0,0,5,No prior pass. Review what changed and the cost of checking.
+sglang-qwen-burst,0,0,5,No prior pass. Review what changed and the cost of checking.
+vba-userform-port,0,1,5,No prior pass. Review what changed and the cost of checking.
+vllm-deepseek-streaming,0,0,5,No prior pass. Review what changed and the cost of checking.

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#080f17">
+  <meta name="description" content="Nick Brueggeman’s engineering field guide. Run the experiments, check the evidence and decide what’s worth delegating to AI.">
+  <title>AI didn’t kill engineering. It killed the easy parts. · Nick Brueggeman</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="sky.js"></script>
+  <script defer src="map.js"></script>
+  <script defer src="playbook.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="read" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14q6-2 10 1 4-3 10-1V5q-6-1.5-10 1Zm0 0v14"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M3 16v5h18v-5M12 2v14m-6-6 6 6 6-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4"/></symbol>
+</svg>
+<header class="mast">
+  <div class="wrap">
+    <a class="wordmark" href="#top"><img src="mark.svg" alt="" width="34" height="34">The Easy Parts</a>
+    <nav id="nav" aria-label="Sections">
+      <a href="#experiments">Experiments</a>
+      <a href="#map">Decision map</a>
+      <a href="#playbook">Playbook</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#tools">Tools</a>
+    </nav>
+    <a class="github" href="https://github.com/ThatsR4d/the-easy-parts">GitHub <svg class="ico"><use href="#out"/></svg></a>
+    <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <div class="wrap">
+      <div class="opening">
+        <div class="kicker">A field guide by Nick Brueggeman</div>
+        <h1 id="title">AI didn’t kill<br> engineering.<br> It killed the<br> <em>easy parts.</em></h1>
+        <p>As implementation gets cheaper, how do you decide what to delegate, what to verify and what’s worth owning?</p>
+        <div class="actions">
+          <a href="labs/index.html" class="button primary">Explore the labs <svg class="ico"><use href="#arrow"/></svg></a>
+          <a href="recording/index.html" class="button"><svg class="ico"><use href="#read"/></svg>Read the talk</a>
+        </div>
+      </div>
+      <figure id="sky" aria-label="Shift and stack experiment">
+        <canvas id="stars" aria-hidden="true"></canvas>
+        <div class="field">
+          <div class="exposure">
+            <div class="plate-head type"><span>Synthetic field</span><span class="signal"><output id="result" for="speed">Aligned</output></span></div>
+            <canvas width="201" height="119" id="plate" role="img" aria-label="Simulated telescope data with a faint moving object near the center"></canvas>
+            <svg viewBox="0 0 603 357" fill="none" aria-hidden="true">
+              <g stroke="#c5f0f5">
+                <path stroke-width="2" d="M0 24V0h24M579 0h24v24M603 333v24h-24M24 357H0v-24"/>
+                <path stroke-opacity=".45" d="M0 178.5h10m593 0h-10M301.5 0v9m0 348v-9"/>
+                <path stroke-dasharray="1 14" stroke-opacity=".65" stroke-width="5" d="M31 2h540M31 355h540M2 28v301M601 28v301"/>
+              </g>
+              <g stroke="#ffc277" stroke-width="1.6">
+                <path d="M301.5 119v35m0 49v35M242 178.5h35m49 0h35"/>
+              </g>
+              <path stroke="#b6dedd" stroke-width="2" d="M510 321v12m0-6h60m0-6v12"/>
+              <text x="540" y="313" font-family="monospace" font-size="15" fill="#d0eded" text-anchor="middle">20 px</text>
+            </svg>
+          </div>
+        </div>
+        <figcaption>
+          <div class="row">
+            <h2>Shift &amp; stack</h2>
+            <button id="method" class="text-action">How it works <span aria-hidden="true">+</span></button>
+          </div>
+          <p>Move the slider to track a faint object across 31 exposures.</p>
+          <div class="tuner">
+            <label for="speed">Drift <output id="value" for="speed">+2.0</output> px/frame</label>
+            <input type="range" id="speed" min="-3" max="3" step="0.1" value="2">
+            <button id="align" class="button">Try zero drift</button>
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+    <dialog id="sky-details" aria-labelledby="sky-title">
+      <form method="dialog"><button aria-label="Close"><svg class="ico"><use href="#close"/></svg></button></form>
+      <div class="kicker">Shift &amp; stack</div>
+      <h2 id="sky-title">What are we looking at?</h2>
+      <p>There’s one faint moving object hidden in noise. The inset combines 31 simulated frames. The stars outside it are an illustration.</p>
+      <p>Set the slider to zero. You’re averaging the same patch of sky each time, but the object moves. Its light spreads over a streak. Shift each frame back by two pixels per step and its light collects in one spot while the random noise averages down.</p>
+      <div class="comparison">
+        <figure><canvas id="single" width="61" height="61"></canvas><figcaption>One frame</figcaption></figure>
+        <figure><canvas id="still" width="61" height="61"></canvas><figcaption>Zero drift</figcaption></figure>
+        <figure><canvas id="stacked" width="61" height="61"></canvas><figcaption>Aligned</figcaption></figure>
+      </div>
+      <p>The object was planted here. In an actual search, trying many paths can turn a chance alignment into a convincing candidate. A stronger test predicts where the object should be in a photograph the search never saw.</p>
+      <p>Nolan Koblischke describes that check using a 2019 Subaru image. Te Han and colleagues independently identified the same object, TESS TNO-2. Planet Nine remains a separate question.</p>
+      <div class="references">
+        <a href="recording/index.html#p233">Chapter 14</a>
+        <a href="https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data">Koblischke’s account ↗</a>
+        <a href="https://arxiv.org/abs/2611.18452">Han et al. ↗</a>
+      </div>
+    </dialog>
+  </section>
+  <noscript><p class="wrap">Enable JavaScript to run the sky experiment and use the guided map, worksheet and playbook. The transcript, original map and source library are also linked below.</p></noscript>
+  <section class="wrap section" id="experiments">
+    <div class="kicker">01 &nbsp;/&nbsp; Experiments</div>
+    <div class="row heading">
+      <h2>What did the test miss?</h2>
+      <a class="more" href="labs/index.html">All experiments <svg class="ico"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="triptych">
+      <a href="labs/labels.html">
+        <svg class="illustration" viewBox="0 0 360 150" aria-hidden="true">
+          <defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r=".7" fill="#577587"/></pattern></defs>
+          <rect width="360" height="150" fill="url(#dots)"/>
+          <g transform="rotate(-8 180 75)">
+            <rect x="72" y="8" width="216" height="134" rx="7" fill="#0f202b" stroke="#7297a1"/>
+            <path d="M72 75h216" stroke="#7297a1" stroke-dasharray="5 4"/>
+            <g fill="#dfecea"><rect x="84" y="12" width="58" height="58"/><rect x="84" y="80" width="58" height="58"/></g>
+            <g fill="#08121b"><path transform="translate(92 20) scale(2)" d="M0 0h7v1H0ZM10 0h1v1H10ZM14 0h7v1H14ZM0 1h1v1H0ZM6 1h1v1H6ZM14 1h1v1H14ZM20 1h1v1H20ZM0 2h1v1H0ZM2 2h3v1H2ZM6 2h1v1H6ZM10 2h2v1H10ZM14 2h1v1H14ZM16 2h3v1H16ZM20 2h1v1H20ZM0 3h1v1H0ZM2 3h3v1H2ZM6 3h1v1H6ZM9 3h1v1H9ZM11 3h1v1H11ZM14 3h1v1H14ZM16 3h3v1H16ZM20 3h1v1H20ZM0 4h1v1H0ZM2 4h3v1H2ZM6 4h1v1H6ZM8 4h1v1H8ZM11 4h1v1H11ZM14 4h1v1H14ZM16 4h3v1H16ZM20 4h1v1H20ZM0 5h1v1H0ZM6 5h1v1H6ZM10 5h1v1H10ZM14 5h1v1H14ZM20 5h1v1H20ZM0 6h7v1H0ZM8 6h1v1H8ZM10 6h1v1H10ZM12 6h1v1H12ZM14 6h7v1H14ZM8 7h3v1H8ZM12 7h1v1H12ZM2 8h2v1H2ZM6 8h3v1H6ZM10 8h1v1H10ZM13 8h2v1H13ZM16 8h1v1H16ZM4 9h1v1H4ZM7 9h1v1H7ZM9 9h6v1H9ZM18 9h1v1H18ZM0 10h3v1H0ZM4 10h4v1H4ZM9 10h1v1H9ZM13 10h2v1H13ZM17 10h1v1H17ZM20 10h1v1H20ZM0 11h4v1H0ZM5 11h1v1H5ZM8 11h1v1H8ZM10 11h2v1H10ZM15 11h2v1H15ZM19 11h1v1H19ZM1 12h1v1H1ZM3 12h1v1H3ZM6 12h1v1H6ZM8 12h5v1H8ZM15 12h1v1H15ZM8 13h4v1H8ZM13 13h2v1H13ZM18 13h1v1H18ZM20 13h1v1H20ZM0 14h7v1H0ZM8 14h5v1H8ZM15 14h1v1H15ZM19 14h2v1H19ZM0 15h1v1H0ZM6 15h1v1H6ZM11 15h3v1H11ZM15 15h2v1H15ZM18 15h2v1H18ZM0 16h1v1H0ZM2 16h3v1H2ZM6 16h1v1H6ZM9 16h1v1H9ZM11 16h1v1H11ZM13 16h5v1H13ZM20 16h1v1H20ZM0 17h1v1H0ZM2 17h3v1H2ZM6 17h1v1H6ZM8 17h1v1H8ZM10 17h1v1H10ZM12 17h1v1H12ZM14 17h6v1H14ZM0 18h1v1H0ZM2 18h3v1H2ZM6 18h1v1H6ZM8 18h1v1H8ZM10 18h1v1H10ZM13 18h1v1H13ZM15 18h1v1H15ZM0 19h1v1H0ZM6 19h1v1H6ZM9 19h1v1H9ZM11 19h5v1H11ZM18 19h3v1H18ZM0 20h7v1H0ZM10 20h1v1H10ZM16 20h1v1H16ZM19 20h1v1H19Z"/><path transform="translate(92 88) scale(2)" d="M0 0h7v1H0ZM9 0h1v1H9ZM11 0h1v1H11ZM14 0h7v1H14ZM0 1h1v1H0ZM6 1h1v1H6ZM8 1h3v1H8ZM14 1h1v1H14ZM20 1h1v1H20ZM0 2h1v1H0ZM2 2h3v1H2ZM6 2h1v1H6ZM10 2h3v1H10ZM14 2h1v1H14ZM16 2h3v1H16ZM20 2h1v1H20ZM0 3h1v1H0ZM2 3h3v1H2ZM6 3h1v1H6ZM9 3h4v1H9ZM14 3h1v1H14ZM16 3h3v1H16ZM20 3h1v1H20ZM0 4h1v1H0ZM2 4h3v1H2ZM6 4h1v1H6ZM9 4h4v1H9ZM14 4h1v1H14ZM16 4h3v1H16ZM20 4h1v1H20ZM0 5h1v1H0ZM6 5h1v1H6ZM8 5h1v1H8ZM10 5h1v1H10ZM12 5h1v1H12ZM14 5h1v1H14ZM20 5h1v1H20ZM0 6h7v1H0ZM8 6h1v1H8ZM10 6h1v1H10ZM12 6h1v1H12ZM14 6h7v1H14ZM8 7h1v1H8ZM10 7h1v1H10ZM12 7h1v1H12ZM4 8h4v1H4ZM11 8h1v1H11ZM14 8h2v1H14ZM19 8h1v1H19ZM2 9h1v1H2ZM5 9h1v1H5ZM8 9h2v1H8ZM11 9h2v1H11ZM14 9h2v1H14ZM18 9h3v1H18ZM0 10h1v1H0ZM2 10h1v1H2ZM6 10h1v1H6ZM8 10h1v1H8ZM11 10h1v1H11ZM15 10h3v1H15ZM3 11h2v1H3ZM7 11h1v1H7ZM9 11h4v1H9ZM14 11h1v1H14ZM16 11h2v1H16ZM1 12h1v1H1ZM5 12h2v1H5ZM8 12h5v1H8ZM17 12h1v1H17ZM19 12h2v1H19ZM8 13h6v1H8ZM18 13h3v1H18ZM0 14h7v1H0ZM8 14h6v1H8ZM17 14h1v1H17ZM20 14h1v1H20ZM0 15h1v1H0ZM6 15h1v1H6ZM8 15h1v1H8ZM13 15h1v1H13ZM15 15h1v1H15ZM17 15h1v1H17ZM19 15h1v1H19ZM0 16h1v1H0ZM2 16h3v1H2ZM6 16h1v1H6ZM8 16h1v1H8ZM10 16h1v1H10ZM12 16h1v1H12ZM14 16h3v1H14ZM18 16h3v1H18ZM0 17h1v1H0ZM2 17h3v1H2ZM6 17h1v1H6ZM9 17h1v1H9ZM11 17h1v1H11ZM13 17h1v1H13ZM15 17h1v1H15ZM17 17h1v1H17ZM19 17h2v1H19ZM0 18h1v1H0ZM2 18h3v1H2ZM6 18h1v1H6ZM9 18h1v1H9ZM11 18h1v1H11ZM13 18h1v1H13ZM15 18h4v1H15ZM0 19h1v1H0ZM6 19h1v1H6ZM9 19h1v1H9ZM13 19h2v1H13ZM16 19h1v1H16ZM18 19h2v1H18ZM0 20h7v1H0ZM11 20h2v1H11ZM18 20h3v1H18Z"/></g>
+            <g fill="currentColor" font-size="19" letter-spacing="1"><text x="159" y="48">000012</text><text x="159" y="116">000011</text></g>
+            <path d="M247 40h20v70h-20m6-5-6 5 6 5m0-80-6 5 6 5" fill="none" stroke="#ffc277" stroke-width="1.5"/>
+          </g>
+        </svg>
+        <div class="type">01A &nbsp; / &nbsp; QR labels</div>
+        <h3>Every code scans. Is the sheet right?</h3>
+        <p>Check nine labels twice. Compare what the scanner reads with what a person sees on the sticker.</p>
+        <span class="more">Check the sheet <svg class="ico"><use href="#arrow"/></svg></span>
+      </a>
+      <a href="labs/keys.html">
+        <svg class="illustration" viewBox="0 0 360 150" aria-hidden="true">
+          <rect width="360" height="150" fill="url(#dots)"/>
+          <path d="M29 111H331M119 42v69m122-69v69" stroke="#7095a5" stroke-dasharray="3 4"/>
+          <path d="M29 89h151v-36h151" stroke="currentColor" stroke-width="2" fill="none"/>
+          <circle cx="119" cy="89" r="5" fill="#0f202b" stroke="currentColor" stroke-width="2"/><circle cx="241" cy="53" r="5" fill="currentColor"/>
+          <path d="M180 41v70" stroke="#ffc277" stroke-width="1.5" stroke-dasharray="2 3"/>
+          <g fill="currentColor" text-anchor="middle"><text x="119" y="75">false</text><text x="241" y="38">true</text>
+            <text x="119" y="131">15d</text><text x="241" y="131">13d</text>
+            <g fill="#ffc277"><text x="180" y="131">14d</text><text x="180" y="32" font-size="20">?</text></g>
+          </g>
+        </svg>
+        <div class="type">01B &nbsp; / &nbsp; API keys</div>
+        <h3>Did anyone get the warning?</h3>
+        <p>Read a passing test. Decide which parts of a promise to customers it actually covers.</p>
+        <span class="more">Inspect the test <svg class="ico"><use href="#arrow"/></svg></span>
+      </a>
+      <a href="labs/rollout.html">
+        <svg class="illustration" viewBox="0 0 360 150" aria-hidden="true">
+          <rect width="360" height="150" fill="url(#dots)"/>
+          <rect x="136" y="17" width="87" height="116" fill="#ffc277" opacity=".075"/>
+          <path stroke="#647f8a" d="M62 44h274M62 106h274" stroke-dasharray="4 4"/>
+          <path stroke="currentColor" stroke-width="2" fill="none" d="M62 44h161M136 106h200"/>
+          <path stroke="#ffc277" stroke-width="1.7" fill="none" d="M137 44q44 0 44 31t42 31m-8-7 8 7-8 7"/>
+          <g fill="#0f202b" stroke="currentColor" stroke-width="2"><circle cx="136" cy="44" r="5"/><circle cx="223" cy="44" r="5"/><circle cx="136" cy="106" r="5"/><circle cx="223" cy="106" r="5"/></g>
+          <g fill="currentColor"><text x="25" y="49">v1</text><text x="25" y="111">v2</text><text x="182" y="30" fill="#ffc277" text-anchor="middle">overlap</text></g>
+        </svg>
+        <div class="type">01C &nbsp; / &nbsp; Rolling releases</div>
+        <h3>Two versions pass. Can they run together?</h3>
+        <p>Confirm an offer during a rollout. Watch what happens when the old and new writers meet.</p>
+        <span class="more">Replay the rollout <svg class="ico"><use href="#arrow"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section wrap" id="map">
+    <div class="kicker">02 &nbsp;/&nbsp; Decision map</div>
+    <div class="row heading">
+      <h2>What’s worth trying, and<br> what’s worth owning?</h2>
+      <div class="actions">
+        <button id="full" class="button"><svg class="ico"><use href="#expand"/></svg>Full map</button>
+        <a class="more" href="engineering-map.svg" download>Get the SVG <svg class="ico"><use href="#save"/></svg></a>
+      </div>
+    </div>
+    <div class="pathfinder" id="walk">
+      <div class="map-nav">
+        <div class="row">
+          <label for="point" class="type">Jump to a decision</label>
+          <div><button id="back" class="text-action">← Back</button><button id="restart" class="text-action">Restart</button></div>
+        </div>
+        <select id="point"></select>
+        <div id="diagram" aria-label="Decision path"></div>
+      </div>
+      <div class="decision">
+        <div class="type" id="phase"></div>
+        <h3 id="question" tabindex="-1"></h3>
+        <p id="hint"></p>
+        <div id="choices"></div>
+        <div class="references" id="related"></div>
+      </div>
+    </div>
+    <dialog id="overview" aria-label="Full engineering decision map">
+      <div class="row">
+        <strong>Select a step</strong>
+        <div class="actions">
+          <button id="zoom" class="button">Zoom in</button>
+          <form method="dialog"><button aria-label="Close"><svg class="ico"><use href="#close"/></svg></button></form>
+        </div>
+      </div>
+      <div id="scroller">
+        <div id="sheet">
+          <img src="engineering-map.svg" alt="Discovery, execution, learning and expansion with operating principles" width="1840" height="2450">
+        </div>
+      </div>
+      <div id="tip">Choose a box to follow its decisions, or zoom in and pan to read the chart.</div>
+    </dialog>
+    <details id="brief">
+      <summary>
+        <span><span class="type">Project worksheet</span><strong>Revisit a project you shelved.</strong></span>
+        <span class="toggle" aria-hidden="true"></span>
+      </summary>
+      <p>Write down what would change your decision. Each answer can use 160 characters. Entries stay in this tab. Download your brief before leaving.</p>
+      <form id="worksheet" autocomplete="off">
+        <div id="fields"></div>
+        <div class="actions">
+          <button class="button primary" type="button" id="download">Save Markdown <svg class="ico"><use href="#save"/></svg></button>
+          <button class="button" type="button" id="print">Print one page</button>
+        </div>
+      </form>
+    </details>
+  </section>
+
+  <section id="playbook" class="section wrap">
+    <div class="kicker">03 &nbsp;/&nbsp; The playbook</div>
+    <div class="row heading">
+      <h2>24 lessons from practice</h2>
+      <label class="search">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="query" aria-label="Search the playbook" placeholder="Find a lesson">
+      </label>
+    </div>
+    <div class="row filter"><div id="topics" aria-label="Filter by topic" role="group"></div><span id="count" class="type" aria-live="polite"></span></div>
+    <div id="lessons"></div>
+    <p id="none" hidden>No matching lessons. <button id="reset" class="text-action">Clear filters</button></p>
+  </section>
+
+  <section id="evidence" class="section wrap">
+    <div class="kicker">04 &nbsp;/&nbsp; Evidence</div>
+    <div class="row heading">
+      <h2>What did they measure?</h2>
+      <a class="more" href="archive/index.html">Source library <svg class="ico"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="study">
+      <div>
+        <div class="type">A fitted trend &nbsp; / &nbsp; November 2026</div>
+        <h3>How long a task could an agent finish half the time?</h3>
+        <p>METR expresses task length in the hours a skilled human would need. Its fitted doubling time was 3.61 months through September, with a 95% interval of 2.08 to 4.94 months.</p>
+        <p>Hold that rate steady for a year and the task length grows about tenfold. That’s an extrapolation. Team productivity and the time an agent spends running are different measures.</p>
+        <div class="references">
+          <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">METR, figure 10 ↗</a>
+          <a href="recording/index.html#p203">Chapter 12</a>
+          <a href="labs/upgrades.html">Compare two releases</a>
+        </div>
+      </div>
+      <figure id="projection">
+        <div class="row"><div class="type">Scenario &nbsp;/&nbsp; Relative task length</div><output for="months" id="factor">1.0×</output></div>
+        <svg viewBox="0 0 500 200" aria-label="Exponential scenario, task length relative to month zero at a constant doubling time of 3.61 months" role="img">
+          <path d="M32 16H470M32 96H470M32 160H470" stroke="#3e5765" stroke-dasharray="3 4"/>
+          <g fill="#b0c0c9" font-size="13" font-family="monospace">
+            <text x="0" y="21">10×</text><text x="8" y="101">5×</text><text x="8" y="165">1×</text>
+            <text x="32" y="192">0 mo</text><text x="251" y="192" text-anchor="middle">6 mo</text><text x="470" y="192" text-anchor="end">12 mo</text>
+          </g>
+          <g fill="none" stroke="#73e1cd"><path id="curve" stroke-width="2.5" stroke-dasharray="5 4"/><path id="elapsed" stroke-width="3"/></g>
+          <path id="guide" stroke="#ffc277" stroke-dasharray="3 3"/>
+          <circle id="dot" fill="#ffc277" r="6" stroke="#0e1a25" stroke-width="2"/>
+        </svg>
+        <div class="row">
+          <label for="months"><output id="span" for="months">12 months</output></label>
+          <input type="range" min="0" max="12" id="months" value="12">
+        </div>
+        <figcaption>2<sup>months / 3.61</sup> &nbsp; · &nbsp; Constant rate assumed</figcaption>
+      </figure>
+    </div>
+    <div class="more-studies">
+      <a href="archive/index.html#p005"><span class="type">Damon Binder &nbsp;/&nbsp; Mathematics</span><h3>95 reports, 14 expert acceptances</h3><p>See the status of the 2026 results on Binder’s changing list, including the 13 accepted results involving AI.</p><span class="more">Read the counts <svg class="ico"><use href="#arrow"/></svg></span></a>
+      <a href="https://www.paradigm3.org/research/swarms/"><span class="type">Niccolò Zanichelli &amp; Gavin Leech</span><h3>One agent or eight?</h3><p>At the larger budget, a series of fresh sessions beat the team on Git tests. The team ran faster with twice the hardware.</p><span class="more">Read the comparison <svg class="ico"><use href="#out"/></svg></span></a>
+    </div>
+  </section>
+
+  <section class="section wrap" id="tools">
+    <div class="kicker">05 &nbsp;/&nbsp; Tools</div>
+    <div class="row heading"><h2>For your own work</h2><span>Open your files in the browser.</span></div>
+    <div class="tools">
+      <a href="tools/prompter.html"><svg class="tool-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="32" rx="3"/><path d="M16 44h16m-8 0v-7M14 13h20M14 21h20M14 29h12"/><path stroke="#ffc277" d="m1 17 5 4-5 4m46 0-5-4 5-4"/></svg><div><h3>Teleprompter</h3><p>Load a script and set your reading pace.</p></div><svg class="ico"><use href="#arrow"/></svg></a>
+      <a href="tools/compare.html"><svg class="tool-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="8" width="42" height="31" rx="2"/><path d="M10 30V19l8 5.5Zm21-11v11l8-5.5Z"/><path stroke="#ffc277" d="M24 3v41"/></svg><div><h3>Compare revisions</h3><p>Review cuts side by side and export choices.</p></div><svg class="ico"><use href="#arrow"/></svg></a>
+    </div>
+  </section>
+</main>
+<footer class="wrap row">
+  <a class="wordmark" href="#top"><img src="mark.svg" alt="" width="30" height="30">The Easy Parts</a>
+  <span>Nick Brueggeman &nbsp;·&nbsp; December 2026</span>
+  <div class="references">
+    <a href="recording/index.html">Transcript</a>
+    <a href="https://github.com/ThatsR4d/the-easy-parts">GitHub ↗</a>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+<article id="paper"></article>
+</body>
+</html>

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "A",
+    "requested": "gpt-6.3-astra",
+    "effort": "high",
+    "utc": [
+      "2026-12-12T07:33:50+00:00",
+      "2026-12-12T07:38:22+00:00"
+    ],
+    "status": 0,
+    "sha256": "f921ef83f94c9865ef976d4e12e7575fdc43e51ee2120d8bf5e13c44fef4f50e"
+  },
+  {
+    "id": "B",
+    "requested": "gpt-6.2-astra",
+    "effort": "high",
+    "utc": [
+      "2026-12-12T07:33:50+00:00",
+      "2026-12-12T07:37:07+00:00"
+    ],
+    "status": 0,
+    "sha256": "893f3401f63e3cfef53f79b289003f0e62d6025d9eb646bf6d9f5cd3ac79ad94"
+  },
+  {
+    "id": "C",
+    "requested": "gpt-6.2-sol",
+    "effort": "high",
+    "utc": [
+      "2026-12-12T07:33:50+00:00",
+      "2026-12-12T07:39:24+00:00"
+    ],
+    "status": 0,
+    "sha256": "2d14f6718e7e7ce0926830446fbc1211fb44081949cbd53603a22e4bfa888772"
+  }
+]

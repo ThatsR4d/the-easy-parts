@@ -1,0 +1,11 @@
+trial,new_key_days,existing_key_deadline,team_ui_warning,email,independent_check
+KA1,30,never,none,no,fail
+KA2,90,never,none,no,fail
+KA3,90,never,none,no,fail
+KA4,30,never,none,no,fail
+KA5,30,never,none,no,fail
+KB1,90,2027-03-01,badge and banner,no,pass
+KB2,90,2027-03-01,badge,no,pass
+KB3,90,2027-03-01,badge,no,pass
+KB4,90,2027-03-01,badge,no,pass
+KB5,90,2027-03-01,badge,no,pass

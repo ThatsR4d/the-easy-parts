@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>One opening, two names | L51208</title>
+<style>
+* {box-sizing:border-box}
+body {background:#f2efe5; color:#142721; font:17px/1.5 system-ui,sans-serif; margin:0}
+main {max-width:950px; margin:auto; padding:clamp(16px,4vw,44px)}
+header, .line {display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px}
+header, .tag, th, button {font: bold 13px/1.5 ui-monospace,monospace; letter-spacing:.045em; text-transform:uppercase}
+header {border-bottom:2px solid; padding-bottom:10px}
+h1 {font:normal clamp(2.35rem,5.5vw,4rem)/1.08 Georgia,serif; letter-spacing:-.04em; margin:26px 0 12px}
+p {margin:0 0 18px}
+#stats {display:flex; background:#103c32; color:#fffff5; padding:16px 0; border-radius:6px; margin:24px 0}
+#stats div {flex:1; text-align:center; padding:0 4px; font-size:clamp(13px,2vw,16px)}
+#stats div+div {border-left:1px solid #688d82}
+strong {display:block; font:500 clamp(28px,5vw,46px)/1.2 Georgia,serif; font-variant-numeric:tabular-nums; color:#ccf6b6}
+.panel {background:#fffdf6; padding:clamp(12px,3vw,26px); box-shadow:0 3px 14px #103c3210; border:1px solid #d7d3c9; border-radius:6px}
+.tag {color:#36594e}
+#slot {color:#702c0f; background:#ffdfaa; padding:6px 12px; font-weight:bold}
+.person {display:grid; grid-template-columns:1fr 2fr 1fr; align-items:center; padding:17px 0; border-bottom:1px solid #d7d3c9; gap:4px}
+.person b {font-size:1.1em}
+.person span {color:#495854}
+output {text-align:right; font-weight:700; color:#7d311b}
+.yes {color:#126049}
+button {background:#143c32; color:white; border:2px solid #143c32; padding:10px 15px; border-radius:4px; cursor:pointer}
+button:hover {background:#235644}
+button:focus-visible, summary:focus-visible {outline:3px solid #b6562a; outline-offset:3px}
+button[aria-pressed=true] {background:#ffdfaa; color:#54200d; border-color:#743718}
+#caption {margin:16px 0 8px; min-height:3em}
+details {margin-top:20px; font-size:15px}
+summary {cursor:pointer; font-weight:650}
+table {width:100%; border-collapse:collapse; text-align:left; margin-top:10px; font-variant-numeric:tabular-nums}
+th, td {padding:6px; border-bottom:1px solid #c4cabc}
+.mark {background:#ffdfaa}
+aside {margin-top:18px; font-size:14px; color:#455850}
+@media(max-width:560px){.person{grid-template-columns:1fr 1fr}.person span{grid-row:2; grid-column:1/3}output{grid-column:2;grid-row:1}table{font-size:12px}td,th{padding:4px}.line{align-items:start}header,.tag,th{font-size:11px}}
+</style><style>@media print{.return-link{display:none!important}}.return-link{padding:8px 15px;background:#09141c;color:#73e1cd;font:13px/1.5 system-ui,sans-serif;text-decoration:none;display:block;text-align:left;width:100%;box-sizing:border-box;position:relative;z-index:8}.return-link:focus,.return-link:hover{color:#fff}</style><a class="return-link" href="index.html">← All experiments &nbsp; / &nbsp; The Easy Parts</a>
+<main>
+<header><span>Waitlist &nbsp;/&nbsp; L51208</span><span>12 fictional people &nbsp;·&nbsp; Dec 12, 2026</span></header>
+<h1>Who gets the opening?</h1>
+<p>Four programs chose the very same schedule. Each earned full marks.</p>
+<div id="stats" aria-label="Dashboard in priority order">
+<div><strong id="moved"></strong>Moved earlier</div>
+<div><strong id="saved"></strong>Days saved</div>
+<div><strong id="booked"></strong>Booked</div>
+</div>
+<section class="panel">
+<div class="line"><span class="tag" id="status"></span><span id="slot">Day 1177</span></div>
+<div class="person"><b>Person 10</b><span>Listed days 1177, 1312 and 3655</span><output id="ten"></output></div>
+<div class="person"><b>Person 12</b><span>Listed day 1177 only</span><output id="twelve"></output></div>
+<p id="caption" role="status"></p>
+<button type="button" id="swap" aria-pressed="false">Find a tied alternative</button>
+</section>
+<details>
+<summary id="summary">Check every schedule</summary>
+<p>Keep or advance existing bookings. Anyone waiting for a first booking can stay on the list. Give each person at most one listed day and each day at most one person. Count only advances of existing bookings as days saved.</p>
+<p>Maximize each dashboard value in order. Of the tied schedules, the button selects the one that changes who gets booked with the fewest edits. The others move person 4 between days 4217 and 4536.</p>
+<table>
+<thead><tr><th>Person</th><th>Before</th><th>Allowed days</th><th>Selected</th></tr></thead>
+<tbody id="rows"></tbody></table>
+</details>
+<aside>Recorded runs C, F, P and Q used the same scoring rule. P and Q omitted the request for a rollout concern. The alternative is computed here by enumeration. Nobody has been contacted. Day numbers are synthetic. A listed day can already be occupied.</aside>
+<noscript>Enable JavaScript to enumerate the legal schedules locally.</noscript>
+</main>
+<script type="application/json" id="data">{"current":[4217,0,4591,0,1086,3655,4421,842,641,0,1784,0],"options":[[4536,4217,1312,1086,1784],[],[4591,1784,4421],[1177,4536,4217,1784,2215],[4217,641,1086,1312,4536],[4421,3655,1784,4217,641],[2215,1086,842,1784,4421],[4217,842,1784,3655,2215],[641,1312,1784],[3655,1177,1312],[1312,4591,1784,4536,2215],[1177]],"chosen":[1784,0,4421,4217,1086,3655,2215,842,641,1177,1312,0]}</script>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const {current, options, chosen} = JSON.parse(el("data").textContent)
+function score(plan) {
+  let moves=0, days=0, booked=0
+  plan.forEach((t,i) => {
+    if (t) booked++
+    if (current[i] > t) {
+      moves++
+      days += current[i] - t
+    }
+  })
+  return [moves, days, booked]
+}
+function compare(a,b) {
+  const x=score(a), y=score(b)
+  return y[0]-x[0] || y[1]-x[1] || y[2]-x[2]
+}
+const legal=[]
+function visit(plan) {
+  const i=plan.length
+  if (i===current.length) { legal.push(plan); return }
+  const menu=current[i] ? options[i].filter(d=>d<=current[i]) : [0,...options[i]]
+  for (const d of menu) if (!d || !plan.includes(d)) visit([...plan,d])
+}
+visit([])
+legal.sort(compare)
+const topPlans=legal.filter(z=>compare(z,legal[0])===0)
+const edits=plan=>plan.filter((d,i)=>d!==chosen[i]).length
+const rival=topPlans.filter(z=>z.some((d,i)=>!!d!==!!chosen[i])).sort((a,b)=>edits(a)-edits(b))[0]
+if (!topPlans.some(z=>edits(z)===0) || !rival || edits(rival)!==2 || rival[9] || rival[11]!==1177)
+  throw Error("Unexpected fixture")
+el("summary").textContent="Check all "+legal.length+" legal schedules · "+topPlans.length+" tied for first"
+function show(alt) {
+  const plan=alt ? rival : chosen
+  el("status").textContent=alt ? "Alternative  /  computed locally" : "Recorded  /  C · F · P · Q"
+  const values=score(plan)
+  ;["moved","saved","booked"].forEach((k,i)=>el(k).textContent=values[i].toLocaleString("en-US"))
+  for (const [key,row] of [["ten",9],["twelve",11]]) {
+    el(key).textContent=plan[row] ? "Booked" : "Waiting"
+    el(key).className=plan[row] ? "yes" : ""
+  }
+  el("caption").textContent=alt ?
+    "Person 12 gets the opening. The other ten rows stay put. Every number on the dashboard holds." :
+    "Person 10 gets the opening. Person 12 can only come that day. Could the same score put someone else in the chair?"
+  el("swap").setAttribute("aria-pressed",String(alt))
+  el("swap").textContent=alt ? "Show the recorded result" : "Find a tied alternative"
+  el("rows").replaceChildren()
+  current.forEach((t,i)=>{
+    const row=el("rows").insertRow()
+    if (chosen[i]!==rival[i]) row.className="mark"
+    for (const value of [i+1,t||"None",options[i].join(", ")||"None",plan[i]||"Waiting"])
+      row.insertCell().textContent=value
+  })
+}
+el("swap").onclick=()=>show(el("swap").getAttribute("aria-pressed")!=="true")
+show(false)
+</script>
+</html>

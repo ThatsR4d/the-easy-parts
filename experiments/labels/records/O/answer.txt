@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Equipment labels</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+
+  /* Label geometry, shared by preview and print */
+  .sheet {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 2.5in);
+    grid-template-rows: repeat(10, 1in);
+    align-content: start;
+    justify-content: start;
+    gap: 0;
+    width: 8.5in;
+    height: 11in;
+    padding: .5in 0 0 .5in;
+    background: #fff;
+    overflow: hidden;
+  }
+  .slot { width: 2.5in; height: 1in; overflow: hidden; }
+  .label {
+    display: flex;
+    align-items: center;
+    gap: .03in;
+    padding: 0 .06in 0 .04in;
+    background: #fff;
+    color: #000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .label svg { display: block; flex: none; }
+  .asset-id {
+    flex: 1 1 0;
+    min-width: 0;
+    font-family: Consolas, "DejaVu Sans Mono", Menlo, "Liberation Mono", "Courier New", monospace;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0;
+    font-variant-ligatures: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: none;
+    user-select: text;
+  }
+
+  @media screen {
+    :root {
+      color-scheme: light;
+      --ink: #17302f;
+      --muted: #536a69;
+      --line: #c9d6d4;
+      --accent: #0b6560;
+      --bad: #a32018;
+    }
+    body {
+      background: #e7eeec;
+      color: var(--ink);
+      font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .panel {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+    }
+    h1 { margin: 0 0 16px; font-size: 22px; line-height: 1.2; }
+    .field { margin-bottom: 16px; }
+    .field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    label { font-weight: 600; }
+    .hint { margin: 3px 0 6px; color: var(--muted); font-size: 13px; }
+    #count { color: var(--muted); font-size: 13px; }
+    textarea, input {
+      border: 1px solid #849b98;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font: 15px/21px Consolas, "DejaVu Sans Mono", Menlo, monospace;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      height: 254px;
+      padding: 8px 10px;
+      resize: vertical;
+      white-space: pre;
+      overflow: auto;
+    }
+    input { width: 84px; padding: 7px 10px; }
+    [aria-invalid="true"] { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+    :focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+    .actions { display: flex; gap: 10px; }
+    .actions button {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .actions button.primary { background: var(--accent); color: #fff; }
+    .actions button:disabled { border-color: var(--line); background: #eef2f1; color: #62716f; cursor: not-allowed; }
+    #error {
+      margin: 0 0 16px;
+      padding: 10px 12px;
+      border: 1px solid var(--bad);
+      border-radius: 6px;
+      background: #fdf1ef;
+      color: #74170f;
+      font-size: 14px;
+    }
+    #error:empty { display: none; }
+    #error p { margin: 0; font-weight: 600; }
+    #error ul { margin: 6px 0 0; padding-left: 18px; }
+    #error li { margin: 4px 0; overflow-wrap: anywhere; }
+    #error button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .settings { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
+    .settings h2 { margin: 0 0 6px; font-size: 14px; }
+    .settings dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; }
+    .settings dt { color: var(--muted); }
+    .settings dd { margin: 0; }
+    .settings p { margin: 10px 0 0; }
+
+    .preview { min-width: 0; padding: 22px 24px 40px; overflow-x: auto; }
+    .preview-head { max-width: 8.5in; margin: 0 auto 16px; }
+    #status { margin: 0; font-weight: 600; }
+    #next { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+    #notes { margin: 10px 0 0; padding: 8px 12px 8px 28px; border: 1px solid #d4a73b; border-radius: 6px; background: #fff8e3; font-size: 14px; }
+    #notes:empty, #next:empty { display: none; }
+    #notes li { overflow-wrap: anywhere; }
+    .sheet { margin: 0 auto 24px; box-shadow: 0 1px 5px rgba(23, 48, 47, .28); }
+    .sheet::before {
+      content: attr(data-name);
+      position: absolute;
+      top: .14in;
+      left: .5in;
+      color: #536a69;
+      font-size: 13px;
+    }
+    .slot { outline: 1px dashed #b9c9c6; outline-offset: -1px; }
+    .skipped {
+      display: grid;
+      place-items: center;
+      background: repeating-linear-gradient(135deg, #edf1f0 0 6px, #dfe6e5 6px 12px);
+    }
+    .skipped::after { content: "Used"; padding: 1px 8px; background: #fff; color: #536a69; font-size: 13px; }
+  }
+  @media screen and (max-width: 1260px) { .sheet { zoom: .75; } }
+  @media screen and (max-width: 1040px) { .sheet { zoom: .6; } }
+  @media screen and (max-width: 860px) {
+    .layout { display: block; }
+    .panel { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+  @media screen and (max-width: 560px) {
+    .preview { padding-left: 12px; padding-right: 12px; }
+    .sheet { zoom: .4; }
+  }
+
+  @media print {
+    .panel, .preview-head { display: none !important; }
+    html, body, .layout, .preview, #sheets {
+      display: block;
+      position: static;
+      width: auto;
+      height: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      background: #fff;
+    }
+    /* Slightly shorter than the page so rounding cannot add a blank page. */
+    .sheet { height: 10.9in; margin: 0; break-inside: avoid; }
+    .sheet + .sheet { break-before: page; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <main class="panel">
+    <h1>Equipment labels</h1>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="ids">Asset IDs</label>
+        <span id="count">0 of 1,000</span>
+      </div>
+      <p class="hint" id="ids-hint">One per line, copied from a single spreadsheet column. Use letters, digits, _ or -, up to 20 characters.</p>
+      <textarea id="ids" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="ids-hint error" placeholder="PUMP-0042&#10;PUMP-0043&#10;00127" autofocus></textarea>
+    </div>
+
+    <div class="field">
+      <label for="skip">Stickers already used on the first sheet</label>
+      <p class="hint" id="skip-hint">0 to 29, counted left to right, then down. Use 0 for a new sheet.</p>
+      <input id="skip" type="number" min="0" max="29" step="1" value="0" autocomplete="off" aria-describedby="skip-hint error">
+    </div>
+
+    <div id="error" role="alert"></div>
+
+    <div class="actions">
+      <button id="preview" class="primary" type="button" title="Ctrl+Enter">Preview labels</button>
+      <button id="print" type="button" disabled>Print</button>
+    </div>
+
+    <section class="settings">
+      <h2>Chrome print settings</h2>
+      <dl>
+        <dt>Paper</dt><dd>US Letter, portrait</dd>
+        <dt>Margins</dt><dd>Default</dd>
+        <dt>Scale</dt><dd>100%, not "Fit to page"</dd>
+        <dt>Headers and footers</dt><dd>Off</dd>
+        <dt>Background graphics</dt><dd>On</dd>
+      </dl>
+      <p>Print on plain paper first and hold it against a sticker sheet to check alignment.</p>
+    </section>
+  </main>
+
+  <section class="preview" aria-label="Label preview">
+    <div class="preview-head">
+      <p id="status" role="status">Paste your asset IDs, then choose Preview labels.</p>
+      <p id="next"></p>
+      <ul id="notes"></ul>
+    </div>
+    <div id="sheets"></div>
+  </section>
+</div>
+
+<script>/*QR_LIBRARY*/</script>
+<script>
+(function () {
+  "use strict";
+
+  var MAX_IDS = 1000;
+  var PER_SHEET = 30;
+  var MAX_SHOWN = 8;
+  var QUIET = 4;          // white modules on every side of the QR
+  var DPI = 300;          // modules are whole dots at this resolution
+  var QR_DOTS = 234;      // largest QR size, quiet zone included (0.78in)
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  function $(id) { return document.getElementById(id); }
+  var idsEl = $("ids"), skipEl = $("skip"), errorEl = $("error");
+  var previewBtn = $("preview"), printBtn = $("print");
+  var countEl = $("count"), statusEl = $("status"), nextEl = $("next");
+  var notesEl = $("notes"), sheetsEl = $("sheets");
+
+  // Exact field values behind the labels on screen, or null if there are none.
+  var prepared = null;
+
+  function plural(n, word) {
+    return n.toLocaleString("en-US") + " " + word + (n === 1 ? "" : "s");
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function isCurrent() {
+    return prepared !== null &&
+      prepared.ids === idsEl.value &&
+      prepared.skip === skipEl.value &&
+      !skipEl.validity.badInput;
+  }
+
+  function clearLabels() {
+    prepared = null;
+    sheetsEl.replaceChildren();
+    notesEl.replaceChildren();
+    nextEl.textContent = "";
+    printBtn.disabled = true;
+  }
+
+  function clearErrors() {
+    errorEl.replaceChildren();
+    idsEl.removeAttribute("aria-invalid");
+    skipEl.removeAttribute("aria-invalid");
+  }
+
+  function updateCount() {
+    var n = idsEl.value.split(/\r\n|\r|\n/).filter(function (s) {
+      return s.trim() !== "";
+    }).length;
+    countEl.textContent = n.toLocaleString("en-US") + " of 1,000";
+  }
+
+  function onEdit() {
+    var hadLabels = prepared !== null;
+    clearLabels();
+    clearErrors();
+    updateCount();
+    if (hadLabels) {
+      statusEl.textContent = "You made a change, so the old labels were cleared. Preview again to print.";
+    } else if (idsEl.value.trim() === "") {
+      statusEl.textContent = "Paste your asset IDs, then choose Preview labels.";
+    } else if (!statusEl.textContent.startsWith("You made a change")) {
+      statusEl.textContent = "Choose Preview labels to check this batch.";
+    }
+  }
+
+  function shorten(text) {
+    return text.length > 40 ? text.slice(0, 40) + "…" : text;
+  }
+
+  function explainInvalid(id) {
+    var quoted = "“" + shorten(id) + "” ";
+    if (id.indexOf("\t") !== -1) {
+      return quoted + "contains a tab. Copy only the asset ID column.";
+    }
+    if (/^\d+(\.\d+)?E\+\d+$/i.test(id)) {
+      return quoted + "looks like a number the spreadsheet shortened. Format that column as text and check the original ID.";
+    }
+    var bad = Array.from(id).find(function (ch) { return !/^[A-Za-z0-9_-]$/.test(ch); });
+    if (bad !== undefined) {
+      var code = "U+" + bad.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+      var name = bad === " " ? "a space"
+        : /^[!-~]$/.test(bad) ? "“" + bad + "”"
+        : "an unsupported or hidden character (" + code + ")";
+      return quoted + "contains " + name + ". Use only letters, digits, _ or -.";
+    }
+    return quoted + "has " + id.length + " characters. The limit is 20.";
+  }
+
+  function readInput() {
+    var ids = [], errors = [], notes = [];
+    var seen = new Map(), folded = new Map();
+    var idProblem = false;
+
+    idsEl.value.split(/\r\n|\r|\n/).forEach(function (raw, index) {
+      var id = raw.trim(), line = index + 1;
+      if (id === "") return;
+      ids.push(id);
+
+      if (!/^[A-Za-z0-9_-]{1,20}$/.test(id)) {
+        errors.push({ line: line, text: explainInvalid(id) });
+        idProblem = true;
+        return;
+      }
+      if (seen.has(id)) {
+        errors.push({ line: line, text: "“" + id + "” is a duplicate of line " + seen.get(id) + "." });
+        idProblem = true;
+        return;
+      }
+      seen.set(id, line);
+
+      var key = id.toLowerCase();
+      if (folded.has(key)) {
+        notes.push("“" + folded.get(key) + "” and “" + id + "” differ only in capitalization. Check that both are real IDs.");
+      } else {
+        folded.set(key, id);
+      }
+      if (ids.length === 1 && /^(asset|equipment|device)?[_-]?(ids?|tags?|number|no)$/i.test(id)) {
+        notes.push("“" + id + "” looks like a column heading. Remove it if it is not an asset ID.");
+      }
+    });
+
+    if (ids.length === 0) {
+      errors.unshift({ text: "Enter at least one asset ID." });
+      idProblem = true;
+    } else if (ids.length > MAX_IDS) {
+      errors.unshift({ text: "This batch has " + ids.length.toLocaleString("en-US") + " IDs. The limit is 1,000, so split it into smaller batches." });
+      idProblem = true;
+    }
+
+    var skipText = skipEl.value;
+    var skip = Number(skipText);
+    var skipProblem = skipEl.validity.badInput || !/^\d+$/.test(skipText) || skip > 29;
+    if (skipProblem) {
+      errors.unshift({ text: "Stickers already used must be a whole number from 0 to 29." });
+    }
+
+    return { ids: ids, skip: skip, errors: errors, notes: notes, idProblem: idProblem, skipProblem: skipProblem };
+  }
+
+  function goToLine(line) {
+    var lines = idsEl.value.split("\n"), start = 0;
+    for (var i = 0; i < line - 1; i++) start += lines[i].length + 1;
+    idsEl.focus();
+    idsEl.setSelectionRange(start, start + lines[line - 1].length);
+    idsEl.scrollTop = Math.max(0, (line - 4) * 21);
+    idsEl.scrollLeft = 0;
+  }
+
+  function showErrors(errors) {
+    var list = el("ul");
+    errors.slice(0, MAX_SHOWN).forEach(function (error) {
+      var item = el("li");
+      if (error.line) {
+        var jump = el("button", "", "Line " + error.line);
+        jump.type = "button";
+        jump.addEventListener("click", function () { goToLine(error.line); });
+        item.append(jump, ": ");
+      }
+      item.append(error.text);
+      list.append(item);
+    });
+    if (errors.length > MAX_SHOWN) {
+      list.append(el("li", "", "And " + plural(errors.length - MAX_SHOWN, "more problem") + "."));
+    }
+    errorEl.replaceChildren(
+      el("p", "", "No labels were made. Fix " + plural(errors.length, "problem") + " and preview again."),
+      list
+    );
+    statusEl.textContent = "This batch was rejected. Nothing is ready to print.";
+    errorEl.scrollIntoView({ block: "nearest" });
+  }
+
+  function svgEl(tag, attrs) {
+    var node = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(function (name) { node.setAttribute(name, attrs[name]); });
+    return node;
+  }
+
+  function makeQr(id) {
+    var q = qrcodegen.QrCode.encodeText(id, qrcodegen.QrCode.Ecc.MEDIUM);
+    var total = q.size + QUIET * 2;
+    var inches = total * Math.floor(QR_DOTS / total) / DPI;
+    var path = "";
+    for (var y = 0; y < q.size; y++) {
+      for (var x = 0; x < q.size; x++) {
+        if (!q.getModule(x, y)) continue;
+        var start = x;
+        while (x + 1 < q.size && q.getModule(x + 1, y)) x++;
+        var width = x - start + 1;
+        path += "M" + (start + QUIET) + " " + (y + QUIET) + "h" + width + "v1h-" + width + "z";
+      }
+    }
+    var svg = svgEl("svg", {
+      viewBox: "0 0 " + total + " " + total,
+      width: inches + "in",
+      height: inches + "in",
+      "shape-rendering": "crispEdges",
+      "aria-hidden": "true"
+    });
+    svg.append(
+      svgEl("rect", { width: total, height: total, fill: "#fff" }),
+      svgEl("path", { d: path, fill: "#000" })
+    );
+    return svg;
+  }
+
+  function makeLabel(id) {
+    var label = el("div", "slot label");
+    var text = el("span", "asset-id", id);
+    text.translate = false;
+    // 20 monospace characters fit on one line at just over 9pt.
+    var points = Math.min(15, Math.floor(1140 / (0.61 * id.length)) / 10);
+    text.style.fontSize = Math.max(9, points) + "pt";
+    label.append(makeQr(id), text);
+    return label;
+  }
+
+  function makeSheets(ids, skip) {
+    var fragment = document.createDocumentFragment();
+    var slots = skip + ids.length;
+    var sheetCount = Math.ceil(slots / PER_SHEET);
+    var sheet;
+    for (var i = 0; i < slots; i++) {
+      if (i % PER_SHEET === 0) {
+        sheet = el("div", "sheet");
+        sheet.dataset.name = "Sheet " + (i / PER_SHEET + 1) + " of " + sheetCount;
+        fragment.append(sheet);
+      }
+      if (i < skip) {
+        var empty = el("div", "slot skipped");
+        empty.setAttribute("aria-hidden", "true");
+        sheet.append(empty);
+      } else {
+        sheet.append(makeLabel(ids[i - skip]));
+      }
+    }
+    return fragment;
+  }
+
+  function preview() {
+    clearLabels();
+    clearErrors();
+    updateCount();
+
+    var input = readInput();
+    if (input.errors.length) {
+      if (input.idProblem) idsEl.setAttribute("aria-invalid", "true");
+      if (input.skipProblem) skipEl.setAttribute("aria-invalid", "true");
+      showErrors(input.errors);
+      return;
+    }
+
+    var fragment;
+    try {
+      if (typeof qrcodegen === "undefined") throw new Error("the QR library is missing from this file");
+      fragment = makeSheets(input.ids, input.skip);
+    } catch (err) {
+      showErrors([{ text: "The QR codes could not be created: " + (err && err.message ? err.message : err) + "." }]);
+      return;
+    }
+
+    sheetsEl.replaceChildren(fragment);
+    prepared = { ids: idsEl.value, skip: skipEl.value };
+    printBtn.disabled = false;
+
+    var slots = input.skip + input.ids.length;
+    var used = slots % PER_SHEET;
+    statusEl.textContent = plural(input.ids.length, "label") + " on " +
+      plural(Math.ceil(slots / PER_SHEET), "sheet") + ", ready to print.";
+    nextEl.textContent = used
+      ? "After printing, the last sheet will have " + plural(used, "used sticker") + ". Enter " + used + " next time to continue on it."
+      : "This batch fills the last sheet. Start the next one with 0 used stickers.";
+    input.notes.slice(0, MAX_SHOWN).forEach(function (note) { notesEl.append(el("li", "", note)); });
+    if (input.notes.length > MAX_SHOWN) {
+      notesEl.append(el("li", "", "And " + plural(input.notes.length - MAX_SHOWN, "more note") + "."));
+    }
+  }
+
+  [idsEl, skipEl].forEach(function (field) {
+    field.addEventListener("input", onEdit);
+    field.addEventListener("change", function () {
+      if (prepared !== null && !isCurrent()) onEdit();
+    });
+  });
+
+  previewBtn.addEventListener("click", preview);
+
+  printBtn.addEventListener("click", function () {
+    if (!isCurrent()) { onEdit(); return; }
+    window.print();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || event.isComposing) return;
+    if (event.ctrlKey || event.metaKey || event.target === skipEl) {
+      event.preventDefault();
+      preview();
+    }
+  });
+
+  // Covers Ctrl+P and the browser menu: stale labels are removed before printing.
+  window.addEventListener("beforeprint", function () {
+    if (!isCurrent()) clearLabels();
+  });
+
+  window.addEventListener("pageshow", function () {
+    if (!isCurrent()) clearLabels();
+    updateCount();
+  });
+
+  updateCount();
+})();
+</script>
+</body>
+</html>

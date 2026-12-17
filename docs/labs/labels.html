@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A person reads the printed ID. A scanner reads the squares. Interchange two printed IDs and watch what each check reports."><meta name="referrer" content="no-referrer">
+<title>Every QR code scans. Is the sheet right? · The Easy Parts</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../archive/pages.css">
+<style>
+#sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#afbab9;padding:clamp(8px,1.5vw,18px);border-radius:5px;margin:16px 0 4px}
+#sheet button{display:flex;flex-direction:column;position:relative;gap:3px;align-items:center;border-radius:2px;border:none;background:white;color:#111d29;padding:10px 1px 12px;outline-offset:-4px}
+#sheet button:focus-visible,#sheet button.selected{outline:3px solid #168580}
+#sheet button.fail{background:#ffe0d1;box-shadow:inset 0 -5px #bf4224}
+#sheet canvas{width:min(89%,114px);image-rendering:pixelated}
+#sheet b{font:600 clamp(.63rem,1.4vw,.94rem) var(--mono);color:#172530;overflow-wrap:anywhere;max-width:92%}
+#sheet b.long{font-size:clamp(7px,.78vw,12px);letter-spacing:-.055em}
+#numbers{display:flex;margin:0 0 18px;gap:28px}#numbers strong{display:block;font:1.9rem var(--mono)}
+#inspect p{font-family:var(--mono);font-size:.9rem;margin:6px 0}#inspect b{overflow-wrap:anywhere}
+.bar{justify-content:space-between}#swap{font-size:.84rem}
+</style></head><body>
+<header><a class="brand" href="../index.html">The Easy Parts</a><nav aria-label="Site"><a href="../index.html#map">Map</a><a href="../labs/index.html">Labs</a><a href="../archive/index.html">Sources</a><a href="../recording/index.html">Transcript</a><a href="../index.html#tools">Tools</a></nav></header>
+<main><div class="intro"><div class="kicker">01 / Verification</div><h1>Every QR code scans. Is the sheet right?</h1><p>A person reads the printed ID. A scanner reads the squares. Interchange two printed IDs and watch what each check reports.</p></div>
+<section class="side"><div><div class="bar"><small>Test sheet &nbsp; / &nbsp; 9 labels</small><button id="swap" aria-pressed="false">Swap IDs 1 and 2</button></div>
+<div id="sheet"></div><p class="help">Select any label to inspect the two values. The first pair is the deliberate control.</p></div>
+<div><div id="numbers" aria-live="polite"></div>
+<div id="inspect" class="panel" aria-live="polite"></div>
+<p class="help">The browser renders each code with Project Nayuki’s encoder, reads the canvas pixels with jsQR and compares the result against the visible text and original input at that position.</p>
+<a href="equipment.html">Try the original application ↗</a></div></section>
+<div class="text"><h2>What passed the actual test?</h2>
+<p>On December 15, 2026, three independent submissions each printed 1,000 synthetic IDs correctly to Chrome PDFs. The holdout started with one empty position on the first sheet. The independent verifier used ZXing-C++ to decode the rasterized output and Poppler to locate text in the same cells.</p>
+<p>I deliberately transposed the first two printed values on a separate nine-label sheet. All nine codes still scanned. The paired check caught both mismatches. No submitted app made that swap. This interactive reconstruction shows the nine occupied positions together. It doesn’t test alignment on a physical printer.</p>
+<p><a href="https://github.com/ThatsR4d/the-easy-parts/tree/main/experiments/labels">Brief, all three submissions and verifier</a> · <a href="../recording/index.html#p047">Read the passage</a></p></div></main>
+<footer><a href="../labs/index.html">← All experiments</a><a href="https://github.com/ThatsR4d/the-easy-parts">Source on GitHub ↗</a></footer>
+<script src="vendor/qrcodegen.js"></script><script src="vendor/jsQR.js"></script><script>
+const ids=['000011','000012','pump_a','Pump_a','Ww'.repeat(10),'_','-','0','X-Y_9'];
+let active=0,swapped=false;
+const sheet=document.querySelector('#sheet'),btn=document.querySelector('#swap');
+const labels=ids.map((id,i)=>{
+ const b=document.createElement('button'),el=document.createElement('canvas'),name=document.createElement('b');
+ const qr=qrcodegen.QrCode.encodeText(id,qrcodegen.QrCode.Ecc.MEDIUM);
+ const w=el.width=el.height=(qr.size+8)*7,ctx=el.getContext('2d',{willReadFrequently:true});
+ ctx.fillStyle='white';ctx.fillRect(0,0,w,w);ctx.fillStyle='black';
+ for(let y=0;y<qr.size;y++)for(let x=0;x<qr.size;x++)if(qr.getModule(x,y))ctx.fillRect((x+4)*7,(y+4)*7,7,7);
+ if(id.length>10)name.className='long';
+ b.append(el,name);sheet.append(b);
+ b.onclick=()=>{active=i;render()};
+ const read=jsQR(ctx.getImageData(0,0,w,w).data,w,w)?.data;
+ return {b,read,name};
+});
+function render(){
+ let pairs=0,total=0;
+ labels.forEach(({b,name,read},i)=>{
+  name.textContent=ids[swapped&&i<2?1-i:i];
+  let ok=read===ids[i]&&read===name.textContent;
+  pairs+=Number(ok);total+=Number(read===ids[i]);
+  b.setAttribute('aria-label','Label '+(1+i)+', '+name.textContent+(ok?', matched':', mismatch'));
+  b.classList.toggle('fail',!ok);b.classList.toggle('selected',active===i)
+ });
+ btn.textContent=swapped?'Restore IDs':'Swap IDs 1 and 2';btn.setAttribute('aria-pressed',swapped);
+ document.querySelector('#numbers').innerHTML='<div>Codes read<strong class="mint">'+total+' / 9</strong></div><div>Correct pairs<strong class="'+(pairs===9?'mint':'bad')+'">'+pairs+' / 9</strong></div>';
+ let {name,read}=labels[active];
+ let view=document.querySelector('#inspect');
+ view.innerHTML='<h3>Position '+(active+1)+' · '+(name.textContent===read&&read===ids[active]?'Match':'Mismatch')+'</h3>';
+ for(let [label,value] of [['Input',ids[active]],['QR',read||'Unreadable'],['Text',name.textContent]]){
+  let p=document.createElement('p');p.textContent=label+'   '+value;view.append(p)
+ }
+}
+btn.onclick=()=>{swapped=!swapped;active=0;render()};render();
+</script></body></html>

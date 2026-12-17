@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="One worker accepts a request. Another moves a synthetic appointment. Each version passes its own tests. Change just one writer and check the receipt again."><meta name="referrer" content="no-referrer">
+<title>Two releases pass separately. · The Easy Parts</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../archive/pages.css">
+<style>label{flex:1;display:grid;gap:6px;color:var(--muted);font-size:.86rem}select{width:100%}#grid button{width:100%;padding:12px 8px}#grid button[aria-pressed=true]{color:#0c1820}.actionrow button{padding:8px 12px;font-size:.8rem}#witness ol{padding-left:1.25rem;margin-bottom:0}#witness li{margin-top:.7rem}#witness li::marker{color:var(--sea)}</style></head><body>
+<header><a class="brand" href="../index.html">The Easy Parts</a><nav aria-label="Site"><a href="../index.html#map">Map</a><a href="../labs/index.html">Labs</a><a href="../archive/index.html">Sources</a><a href="../recording/index.html">Transcript</a><a href="../index.html#tools">Tools</a></nav></header>
+<main><div class="intro"><div class="kicker">04 / Systems</div><h1>Two releases pass separately.</h1><p>One worker accepts a request. Another moves a synthetic appointment. Each version passes its own tests. Change just one writer and check the receipt again.</p></div>
+<section class="side">
+<div>
+<div class="row" id="pairs"><label>Confirm an offer<select id="confirm"></select></label><label>Publish the change<select id="publish"></select></label></div>
+<div class="actionrow"><button id="both">Old only</button><button id="mix">Mix releases</button><button id="bridge">Insert bridge</button><button id="new">New only</button></div>
+<div class="panel" aria-live="polite" id="witness"></div></div>
+<div><small>COMMITTED HISTORIES &nbsp; / &nbsp; SELECT A PAIR</small>
+<table><thead><tr><th>Confirm ↓<br>Publish →</th><th>Old</th><th>Bridge</th><th>New</th></tr></thead><tbody id="grid"></tbody></table>
+<p class="help">Each cell counts broken promises in 180 deliberately conflicting histories. They have no probability weights. Zero means the promised slot survived every successful confirmation in this set.</p>
+<p id="control"></p></div>
+</section>
+<div class="text"><h2>Why the compatibility window matters</h2><p>The old writer checks a global schedule revision. The new writer checks just the affected rows. Both advance row revisions, but only the old writer advances the global revision. One writer can invalidate an offer without changing the counter the other checks.</p>
+<p>The bridge checks the rows and still advances the global revision. Deploy it across all writers, drain old ones, then introduce the new writer. Also rehearse rollback. In this model, a direct rollback let an obsolete request through.</p>
+<p>December 15, 2026. This is a replay of specified SQLite transaction orders with synthetic data. No elapsed-time or production failure rate was measured.</p>
+<p><a href="https://github.com/ThatsR4d/the-easy-parts/tree/main/experiments/rollout">Run the deployment rehearsal</a> · <a href="race.html">Where the assignments came from</a></p></div>
+</main>
+<footer><a href="../labs/index.html">← All experiments</a><a href="https://github.com/ThatsR4d/the-easy-parts">Source on GitHub ↗</a></footer>
+<script>
+const results={"bridge/bridge": {"overlap": 180, "lost": 0, "disjoint": 42, "unnecessary_rejections": 0}, "bridge/global": {"overlap": 180, "lost": 0, "disjoint": 42, "unnecessary_rejections": 21}, "bridge/scoped": {"overlap": 180, "lost": 0, "disjoint": 42, "unnecessary_rejections": 0}, "global/bridge": {"overlap": 180, "lost": 0, "disjoint": 42, "unnecessary_rejections": 21}, "global/global": {"overlap": 180, "lost": 0, "disjoint": 42, "unnecessary_rejections": 42}, "global/scoped": {"overlap": 180, "lost": 90, "disjoint": 42, "unnecessary_rejections": 0}, "scoped/bridge": {"overlap": 180, "lost": 0, "disjoint": 42, "unnecessary_rejections": 0}, "scoped/global": {"overlap": 180, "lost": 90, "disjoint": 42, "unnecessary_rejections": 0}, "scoped/scoped": {"overlap": 180, "lost": 0, "disjoint": 42, "unnecessary_rejections": 0}};
+const names=['Old','Bridge','New'],modes=['global','bridge','scoped'],sel=document.querySelectorAll('select');
+function show(a,b){
+ document.querySelectorAll('#grid button').forEach((e,k)=>e.setAttribute('aria-pressed',a*3+b===k));
+ sel[0].selectedIndex=a;sel[1].selectedIndex=b;
+ const r=results[modes[a]+'/'+modes[b]];
+ document.querySelector('#control').textContent='In 42 additional cases the writes affected different people. This pair rejected '+r.unnecessary_rejections+' unrelated requests.';
+ const trace=a===2&&b===0?
+ ['Both read the old schedule.','The new writer confirms a slot. Its row changes but the schedule revision stays put.','The old publisher checks only the schedule revision and overwrites the confirmation.']:
+ ['Both read the offer for slot 17.','The '+names[b].toLowerCase()+' publisher moves it to slot 88138. '+(b===2?'The global revision stays put.':'Both revisions advance.'),
+ a===0&&b===2?'The old guard passes. The receipt says 17 and the database confirms 88138.':(a===0?'The global revision':'The row revision')+' changed. Confirmation is refused and the caller can refresh.'];
+ document.querySelector('#witness').innerHTML='<h3 class="'+(r.lost?'bad':'mint')+'">'+r.lost+' broken promises / 180</h3><small>ONE ORDER OF EVENTS</small><ol>'+trace.map(t=>'<li>'+t+'</li>').join('')+'</ol>';
+}
+for(const s of sel){for(const n of names)s.add(new Option(n));s.onchange=()=>show(sel[0].selectedIndex,sel[1].selectedIndex)}
+names.forEach((n,a)=>{
+ let row=document.querySelector('#grid').insertRow();row.insertCell().textContent=n;
+ names.forEach((to,b)=>{
+  let btn=document.createElement('button');btn.textContent=results[modes[a]+'/'+modes[b]].lost;btn.className=+btn.textContent?'bad':'mint';
+  btn.setAttribute('aria-label',n+' confirm, '+to+' publish, '+btn.textContent+' lost');btn.onclick=()=>show(a,b);row.insertCell().append(btn);
+ })
+});
+for(const [id,x,y] of [['both',0,0],['mix',0,2],['bridge',0,1],['new',2,2]])document.getElementById(id).onclick=()=>show(x,y);
+show(0,2);
+</script></body></html>

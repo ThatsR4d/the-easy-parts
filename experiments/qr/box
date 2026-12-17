@@ -1,0 +1,11 @@
+#!/bin/bash
+# Run from the disposable lab directory. Mount only the specified source or executable.
+set -euo pipefail
+runtime=$(dirname "$(dirname "$(readlink -f check/bin/python)")")
+toolchain=$(dirname "$(dirname "$(readlink -f "$(find -L rust/toolchains -name rustc -type f |head -1)")")")
+exec bwrap --clearenv --unshare-all --new-session --die-with-parent \
+  --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
+  --tmpfs /tmp --dev /dev --proc /proc --ro-bind "$toolchain" /rust --ro-bind "$runtime" /runtime \
+  --ro-bind "$PWD/check" /env --setenv PYTHONPATH /env/lib/python3.13/site-packages \
+  --setenv HOME /tmp --setenv LD_LIBRARY_PATH /rust/lib --setenv PATH /rust/bin:/runtime/bin:/usr/bin:/bin \
+  --setenv JOBS "${JOBS:-6}" --setenv PYTHONDONTWRITEBYTECODE 1 "$@"

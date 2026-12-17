@@ -1,0 +1,84 @@
+{
+  "edges": {
+    "request_sha256": "85fb47c5947456e08253b878b3aa0c80d449eb10f4ce95766497c9dc0320a5cb",
+    "ref": {
+      "sha256": "ea68b1cb12613f2cf4c381a913fa6dba7bb6ac734569fd2f1faaeadfc11e165b",
+      "rows": 484,
+      "different": 0,
+      "first_differences": [],
+      "modules": 5727840,
+      "ERR": 4
+    },
+    "A": {
+      "sha256": "ea68b1cb12613f2cf4c381a913fa6dba7bb6ac734569fd2f1faaeadfc11e165b",
+      "rows": 484,
+      "different": 0,
+      "first_differences": [],
+      "modules": 5727840,
+      "ERR": 4
+    },
+    "B": {
+      "sha256": "ea68b1cb12613f2cf4c381a913fa6dba7bb6ac734569fd2f1faaeadfc11e165b",
+      "rows": 484,
+      "different": 0,
+      "first_differences": [],
+      "modules": 5727840,
+      "ERR": 4
+    },
+    "C": {
+      "sha256": "ea68b1cb12613f2cf4c381a913fa6dba7bb6ac734569fd2f1faaeadfc11e165b",
+      "rows": 484,
+      "different": 0,
+      "first_differences": [],
+      "modules": 5727840,
+      "ERR": 4
+    }
+  },
+  "labels": {
+    "request_sha256": "9cbfdb4129223b1ead2aa069dc0481db22a7542a427fe41f13116f29a216d383",
+    "ref": {
+      "sha256": "40f6ebd4ac001703b310f19943145726525c1176e1ddb280219ddbec234906aa",
+      "rows": 346068,
+      "different": 0,
+      "first_differences": [],
+      "modules": 300649884,
+      "ERR": 0,
+      "decode_by_stream_hash": {
+        "exact": 346068
+      }
+    },
+    "A": {
+      "sha256": "40f6ebd4ac001703b310f19943145726525c1176e1ddb280219ddbec234906aa",
+      "rows": 346068,
+      "different": 0,
+      "first_differences": [],
+      "modules": 300649884,
+      "ERR": 0,
+      "decode_by_stream_hash": {
+        "exact": 346068
+      }
+    },
+    "B": {
+      "sha256": "40f6ebd4ac001703b310f19943145726525c1176e1ddb280219ddbec234906aa",
+      "rows": 346068,
+      "different": 0,
+      "first_differences": [],
+      "modules": 300649884,
+      "ERR": 0,
+      "decode_by_stream_hash": {
+        "exact": 346068
+      }
+    },
+    "C": {
+      "sha256": "40f6ebd4ac001703b310f19943145726525c1176e1ddb280219ddbec234906aa",
+      "rows": 346068,
+      "different": 0,
+      "first_differences": [],
+      "modules": 300649884,
+      "ERR": 0,
+      "decode_by_stream_hash": {
+        "exact": 346068
+      }
+    }
+  }
+}
